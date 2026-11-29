@@ -1,3 +1,5 @@
+let currentSessionId = null
+
 //Header and Welcome
 async function loadName(){
     const res = await fetch('/api/me')
@@ -24,5 +26,29 @@ async function loadSessions(){
     }
 }
 
+document.getElementById('logout-btn').addEventListener('click', async () => {
+    const res = await fetch('/logout', {method: 'POST'})
+    if (!res.ok) return
+    window.location.href = '/login'
+})
+
+document.getElementById('start-session-btn').addEventListener('click', async () => {
+    const res = await fetch('/api/sessions', {method: 'POST'})
+    if (!res.ok) return
+
+    const response = await res.json()
+
+    currentSessionId = response.session_id
+
+    //Claude
+    document.getElementById('session-panel-title').textContent = 'Session in Progress'
+    document.getElementById('session-exercises').innerHTML = '<li class="loading">No exercises...</li>'
+    document.getElementById('session-panel').classList.remove('hidden')
+
+    loadSessions()
+})
+
+
 //calling all functions (dashboard html loads dashboard.js)
 loadName()
+loadSessions()
