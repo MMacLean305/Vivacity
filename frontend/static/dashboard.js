@@ -20,7 +20,7 @@ async function loadSessions(){
     list.innerHTML = '' //sets list to empty
 
     for(const s of sessions){ // of gives items, in gives index
-        const li = document.createElement('li')
+        li = document.createElement('li')
         li.textContent = s.date + ' - ' + s.exercise_count + ' exercises'
         list.appendChild(li)
     }
@@ -48,7 +48,35 @@ document.getElementById('start-session-btn').addEventListener('click', async () 
     loadSessions()
 })
 
+//Add exercise (and cancel)
+ function  addExercise(){
+    const addbtn = document.getElementById('add-exercise-btn')
+    const modal = document.getElementById('exercise-modal')
+    const cancelbtn = document.getElementById('exercise-cancel')
+    const savebtn = document.getElementById('exercise-save')
+    addbtn.addEventListener('click', () => {  
+        if (currentSessionId == null){  
+            alert('Start a session first!')
+            return
+        }
+        modal.classList.remove('hidden') 
+    })
+    cancelbtn.addEventListener('click',() =>{
+        modal.classList.add('hidden')
+    })
+    savebtn.addEventListener('click', async() => {
+        const setsInputs = document.getElementById('exercise-sets')
+        const repsInputs = document.getElementById('exercise-reps')
+        const weightInputs = document.getElementById('exercise-weight')
+        const sets = setsInput.value
+        const reps = repsInput.value
+        const weight = weightInput.value
+        modal.classList.add('hidden')
+    })
+}
+
 
 //calling all functions (dashboard html loads dashboard.js)
 loadName()
 loadSessions()
+addExercise()
