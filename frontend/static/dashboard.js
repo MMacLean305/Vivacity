@@ -24,5 +24,13 @@ async function loadSessions(){
     }
 }
 
+document.getElementById('logout-btn').addEventListener('click', async () => {
+    const res = await fetch('/logout', {method: 'POST'})
+    if (!res.ok) return
+    window.location.href = '/login'
+})
+
+
 //calling all functions (dashboard html loads dashboard.js)
 loadName()
+loadSessions()
