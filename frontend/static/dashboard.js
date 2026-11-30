@@ -322,9 +322,130 @@ async function loadFoodLog(){
     document.getElementById('food-macros').textContent =
         'Protein ' + Math.round(protein) + 'g · Carbs ' + Math.round(carbs) + 'g · Fat ' + Math.round(fat) + 'g'
 }
+//add food
+function addFood(){
+    const addbtn = document.getElementById('add-food-btn')
+    const modal = document.getElementById('food-modal')
+    const cancelbtn = document.getElementById('food-cancel')
+    const savebtn = document.getElementById('food-save')
+    const foodInputs = document.getElementById('food-search')
+    const servingsInputs = document.getElementById('food-servings')
+    const list = document.getElementById('food-results')
+    const error = document.getElementById('food-error')
+    let selectedFood = null
+    let timer = null
 
+    function clearModal(){
+        selectedFood = null
+        foodInputs.value = ''
+        servingsInputs.value = ''
+        list.innerHTML = ''
+        error.textContent = ''
+    }
+
+    addbtn.addEventListener('click', () => {
+        modal.classList.remove('hidden')
+    })
+
+    cancelbtn.addEventListener('click', () => {
+        modal.classList.add('hidden')
+        clearModal()
+    })
+
+    foodInputs.addEventListener('input', () => {
+        selectedFood = null
+        clearTimeout(timer)
+        const search = foodInputs.value.trim()
+        list.innerHTML = ''
+        if (search === '') return
+
+        timer = setTimeout(async () => {
+            const res = await fetch('/api/foods?search=' + encodeURIComponent(search))
+            if (foodInputs.value.trim() !== search) return
+            if (!res.ok){
+                error.textContent = 'Food search failed'
+                return
+            }
+            const foods = await res.json()
+            error.textContent = ''
+            list.innerHTML = ''
+
+            if (foods.length == 0){
+                const li = document.createElement('li')
+                li.className = 'empty'
+                li.textContent = 'No foods found'
+                list.appendChild(li)
+                return
+            }
+
+            for (const f of foods){
+                const li = document.createElement('li')
+                li.className = 'result-row'
+
+                const name = document.createElement('div')
+                name.className = 'row-title'
+                name.textContent = f.name
+
+                const cal = document.createElement('div')
+                cal.className = 'row-sub'
+                cal.textContent = Math.round(f.calories) + ' cal'
+
+                li.appendChild(name)
+                li.appendChild(cal)
+
+                li.addEventListener('click', () => {
+                    selectedFood = f
+                    for (const row of list.children){
+                        row.classList.remove('selected')
+                    }
+                    li.classList.add('selected')
+                })
+
+                list.appendChild(li)
+            }
+        }, 400)
+    })
+
+    savebtn.addEventListener('click', async () => {
+        error.textContent = ''
+
+        if (selectedFood === null){
+            error.textContent = 'Pick a food from the results'
+            return
+        }
+
+        const servings = Number(servingsInputs.value)
+
+        const year = currentFoodDate.getFullYear()
+        const month = String(currentFoodDate.getMonth() + 1).padStart(2, '0')
+        const day = String(currentFoodDate.getDate()).padStart(2, '0')
+        const date = year + '-' + month + '-' + day
+
+        const res = await fetch('/api/food-logs', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                fdc_id: selectedFood.fdc_id,
+                servings: servings,
+                date: date
+            })
+        })
+
+        if (!res.ok){
+            const data = await res.json().catch(() => ({}))
+            error.textContent = data.error || 'Could not save food'
+            return
+        }
+
+        modal.classList.add('hidden')
+        clearModal()
+        loadFoodLog()
+    })
+}
 
 //calling all functions (dashboard html loads dashboard.js)
 loadName()
 loadSessions()
 addExercise()
+loadFoodLog()
+addFood()
