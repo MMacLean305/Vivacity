@@ -6,4 +6,4 @@ class FoodLog(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     food_id = db.Column(db.Integer, db.ForeignKey('foods.id'))
     quantity = db.Column(db.Float)
-    date = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    date = db.Column(db.Date, default=lambda: datetime.now(timezone.utc))
