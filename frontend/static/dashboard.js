@@ -1,4 +1,5 @@
 let currentSessionId = null
+let currentFoodDate = new Date()
 
 //Header and Welcome
 async function loadName(){
