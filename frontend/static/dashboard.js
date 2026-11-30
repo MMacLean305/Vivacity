@@ -21,16 +21,54 @@ async function loadSessions(){
 
     for(const s of sessions){ // of gives items, in gives index
         const li = document.createElement('li')
-        const date = new Date(s.date + 'Z').toLocaleString('en-US', { 
+        li.className = 'session-row'
+        const date = new Date(s.date + 'Z').toLocaleString('en-US', {
             month: 'short',
             day: 'numeric',
             hour: 'numeric',
             minute: '2-digit'
         })
-        li.textContent = date + ' - ' + s.exercise_count + ' exercises'
+
+        const title = document.createElement('div')
+        title.className = 'row-title'
+        title.textContent = date + ' - ' + s.exercise_count + ' exercises'
+        li.appendChild(title)
+
+        li.addEventListener('click', async () => {
+            const details = li.querySelector('ul')
+            if (details){
+                details.remove()
+                return
+            }
+
+            const res = await fetch('/api/sessions/' + s.id)
+            if (!res.ok) return
+            const session = await res.json()
+
+            const ul = document.createElement('ul')
+
+            if (session.exercises.length == 0){
+                const empty = document.createElement('li')
+                empty.className = 'row-sub'
+                empty.textContent = 'No exercises in this session'
+                ul.appendChild(empty)
+            }
+
+            for(const e of session.exercises){
+                const item = document.createElement('li')
+                item.className = 'row-sub'
+                item.textContent = e.name + ': ' + e.sets + ' x ' + e.reps + ' @ ' + e.weight
+                ul.appendChild(item)
+            }
+
+            li.appendChild(ul)
+        })
+
         list.appendChild(li)
     }
 }
+
+//listeners 
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
     const res = await fetch('/logout', {method: 'POST'})
@@ -52,6 +90,28 @@ document.getElementById('start-session-btn').addEventListener('click', async () 
     document.getElementById('session-panel').classList.remove('hidden')
 
     loadSessions()
+})
+
+document.getElementById('finish-session-btn').addEventListener('click', () => {
+    currentSessionId = null 
+
+    const panel = document.getElementById('session-panel')
+    panel.classList.add('hidden') 
+
+    const exercises = document.getElementById('session-exercises')
+    exercises.innerHTML = '' 
+
+    loadSessions() 
+})
+
+document.getElementById('food-prev').addEventListener('click', () => {
+    currentFoodDate.setDate(currentFoodDate.getDate() - 1)
+    loadFoodLog()
+})
+
+document.getElementById('food-next').addEventListener('click', () => {
+    currentFoodDate.setDate(currentFoodDate.getDate() + 1)
+    loadFoodLog()
 })
 
 //Add exercise (and cancel)
@@ -191,6 +251,76 @@ document.getElementById('start-session-btn').addEventListener('click', async () 
         clearModal()
         loadSessions()
     })
+}
+
+//Food Log
+async function loadFoodLog(){
+    const year = currentFoodDate.getFullYear()
+    const month = String(currentFoodDate.getMonth() + 1).padStart(2, '0')
+    const day = String(currentFoodDate.getDate()).padStart(2, '0')
+    const dateString = year + '-' + month + '-' + day
+
+    document.getElementById('food-date').textContent = currentFoodDate.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+    })
+
+    const res = await fetch('/api/food-logs?date=' + dateString)
+    if (!res.ok) return
+
+    const foods = await res.json()
+    const list = document.getElementById('food-list')
+    list.innerHTML = ''
+
+    let calories = 0
+    let protein = 0
+    let carbs = 0
+    let fat = 0
+
+    if (foods.length === 0){
+        const li = document.createElement('li')
+        li.className = 'empty'
+        li.textContent = 'No foods logged'
+        list.appendChild(li)
+    }
+
+    for (const f of foods){
+        const foodCalories = f.calories * f.servings
+        calories += foodCalories
+        protein += f.protein * f.servings
+        carbs += f.carbs * f.servings
+        fat += f.fat * f.servings
+
+        const li = document.createElement('li')
+        li.className = 'food-row'
+
+        const info = document.createElement('div')
+        info.className = 'food-info'
+
+        const name = document.createElement('div')
+        name.className = 'row-title'
+        name.textContent = f.food_name
+
+        const servings = document.createElement('div')
+        servings.className = 'row-sub'
+        servings.textContent = f.servings + (f.servings === 1 ? ' serving' : ' servings')
+
+        info.appendChild(name)
+        info.appendChild(servings)
+
+        const cal = document.createElement('span')
+        cal.className = 'food-cal'
+        cal.textContent = Math.round(foodCalories) + ' cal'
+
+        li.appendChild(info)
+        li.appendChild(cal)
+        list.appendChild(li)
+    }
+
+    document.getElementById('food-total-calories').textContent = Math.round(calories) + ' cal'
+    document.getElementById('food-macros').textContent =
+        'Protein ' + Math.round(protein) + 'g · Carbs ' + Math.round(carbs) + 'g · Fat ' + Math.round(fat) + 'g'
 }
 
 
