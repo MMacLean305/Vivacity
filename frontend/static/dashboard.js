@@ -314,8 +314,50 @@ async function loadFoodLog(){
         cal.className = 'food-cal'
         cal.textContent = Math.round(foodCalories) + ' cal'
 
-        li.appendChild(info)
+                li.appendChild(info)
         li.appendChild(cal)
+        //Claude Generated
+        // edit button: ask for new servings, then save
+        const editBtn = document.createElement('button')
+        editBtn.className = 'btn-small'
+        editBtn.textContent = 'Edit'
+        editBtn.addEventListener('click', async () => {
+            const input = prompt('New number of servings for ' + f.food_name + ':', f.servings)
+            if (input === null) return
+
+            const newServings = Number(input)
+            if (!(newServings > 0)){
+                alert('Servings must be a number above 0')
+                return
+            }
+
+            const res = await fetch('/api/food-logs', {
+                method: 'PATCH',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: f.id, servings: newServings})
+            })
+            if (res.ok){
+                loadFoodLog()
+            }
+        })
+
+        // delete button: remove this entry, then reload the log
+        const deleteBtn = document.createElement('button')
+        deleteBtn.className = 'delete-btn'
+        deleteBtn.textContent = 'Delete'
+        deleteBtn.addEventListener('click', async () => {
+            const res = await fetch('/api/food-logs', {
+                method: 'DELETE',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: f.id})
+            })
+            if (res.ok){
+                loadFoodLog()
+            }
+        })
+
+        li.appendChild(editBtn)
+        li.appendChild(deleteBtn)
         list.appendChild(li)
     }
 
@@ -339,7 +381,7 @@ function addFood(){
     function clearModal(){
         selectedFood = null
         foodInputs.value = ''
-        servingsInputs.value = ''
+        servingsInputs.value = '1'
         list.innerHTML = ''
         error.textContent = ''
     }
