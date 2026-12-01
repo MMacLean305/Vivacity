@@ -12,7 +12,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-cred = credentials.Certificate('serviceAccountKey.json')
+cred = cred = credentials.Certificate(os.getenv("FIREBASE_CREDENTIALS_PATH", "serviceAccountKey.json"))
+
 default_app = firebase_admin.initialize_app(cred)
 
 
