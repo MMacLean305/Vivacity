@@ -1,6 +1,18 @@
+# Virtual environments
 venv/
+.venv/
+
+# Sensitive credentials
 .env
 serviceAccountKey.json
-__pycache__/__pycache__/
+
+# Python cache
 __pycache__/
+*.pyc
+
+# Local database
 backend/instance/
+*.db
+
+# PyCharm settings
+.idea/
