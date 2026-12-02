@@ -171,7 +171,7 @@ document.getElementById('food-next').addEventListener('click', () => {
             list.appendChild(li)
             return
         }
-
+        //claude generated
         for (const ex of exercises){
             const li = document.createElement('li')
             li.className = 'result-row'
@@ -285,7 +285,7 @@ async function loadFoodLog(){
         li.textContent = 'No foods logged'
         list.appendChild(li)
     }
-
+    //claude generated
     for (const f of foods){
         const foodCalories = f.calories * f.servings
         calories += foodCalories
