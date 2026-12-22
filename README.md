@@ -27,9 +27,13 @@ Vivacity is a web-based workout and nutrition tracker built with Flask. Users ca
 ```text
 Vivacity/
 ├── backend/
-│   ├── app.py                  # Flask application and API routes
+│   ├── app.py                  # Flask app setup and route registration
+│   ├── config.py               # Environment configuration and project paths
+│   ├── error_handlers.py       # Shared Flask error handlers
 │   ├── database.py             # SQLAlchemy database instance
 │   ├── models/                 # User, exercise, session, and food models
+│   ├── routes/                 # Page, auth, workout, food, and admin routes
+│   ├── services/               # Shared user and food lookup logic
 │   ├── seeding/                # Exercise database seed script
 │   ├── data/exercises.csv      # Exercise seed data
 │   └── requirements.txt        # Python dependencies

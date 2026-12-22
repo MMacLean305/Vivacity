@@ -1,0 +1,78 @@
+from flask import redirect, render_template, request, url_for
+
+from services.users import get_current_user
+
+
+SETTINGS_SECTIONS = {
+    "profile": "Profile",
+    "account": "Account",
+    "appearance": "Appearance",
+    "data": "Data",
+}
+
+
+def render_app_page(template, active_page, **context):
+    if get_current_user() is None:
+        return redirect("/login")
+    return render_template(template, active_page=active_page, **context)
+
+
+def landing():
+    return render_template("landing.html")
+
+
+def dashboard():
+    return render_app_page("dashboard.html", "home")
+
+
+def calendar_page():
+    return render_app_page("calendar.html", "calendar")
+
+
+def workout_page():
+    return render_app_page("workout.html", "workout")
+
+
+def meal_page():
+    return render_app_page("meal.html", "meal")
+
+
+def settings_page():
+    return render_app_page(
+        "settings.html",
+        "settings",
+        active_section="profile",
+        section_title=SETTINGS_SECTIONS["profile"],
+    )
+
+
+def settings_section(section):
+    return render_app_page(
+        "settings.html",
+        "settings",
+        active_section=section,
+        section_title=SETTINGS_SECTIONS[section],
+    )
+
+
+def create_page():
+    if get_current_user() is None:
+        return redirect("/login")
+    if request.args.get("date"):
+        return redirect(url_for("meal_page", date=request.args["date"]))
+    return redirect(url_for("workout_page"))
+
+
+def register_routes(app):
+    app.add_url_rule("/", endpoint="landing", view_func=landing)
+    app.add_url_rule("/dashboard", endpoint="dashboard", view_func=dashboard)
+    app.add_url_rule("/calendar", endpoint="calendar_page", view_func=calendar_page)
+    app.add_url_rule("/workout", endpoint="workout_page", view_func=workout_page)
+    app.add_url_rule("/meal", endpoint="meal_page", view_func=meal_page)
+    app.add_url_rule("/settings", endpoint="settings_page", view_func=settings_page)
+    app.add_url_rule(
+        "/settings/<any(profile,account,appearance,data):section>",
+        endpoint="settings_section",
+        view_func=settings_section,
+    )
+    app.add_url_rule("/create", endpoint="create_page", view_func=create_page)
