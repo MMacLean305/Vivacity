@@ -73,7 +73,7 @@ async function loadSessions(){
 //listeners 
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
-    const res = await fetch('/logout', {
+    const res = await fetch('/api/auth/logout', {
         method: 'POST',
         headers: {'X-CSRFToken': csrfToken}
     })
@@ -90,7 +90,7 @@ document.getElementById('start-session-btn').addEventListener('click', async () 
 
     const response = await res.json()
 
-    currentSessionId = response.session_id
+    currentSessionId = response.id
 
     //Claude
     document.getElementById('session-panel-title').textContent = 'Session in Progress'
@@ -341,7 +341,7 @@ async function loadFoodLog(){
                 return
             }
 
-            const res = await fetch('/api/food-logs', {
+            const res = await fetch('/api/food-logs/' + f.id, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -359,7 +359,7 @@ async function loadFoodLog(){
         deleteBtn.className = 'delete-btn'
         deleteBtn.textContent = 'Delete'
         deleteBtn.addEventListener('click', async () => {
-            const res = await fetch('/api/food-logs', {
+            const res = await fetch('/api/food-logs/' + f.id, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',

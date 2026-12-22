@@ -127,12 +127,16 @@ The application exposes endpoints for authentication, sessions, exercise logs, f
 
 | Area | Methods | Example route |
 |---|---|---|
-| Authentication | `GET`, `POST` | `/login`, `/register`, `/logout`, `/api/me` |
-| Workout sessions | `GET`, `POST`, `DELETE` | `/api/sessions` |
-| Exercise logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/exercise-logs/<id>` |
-| Food logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/food-logs` |
+| Authentication | `POST` | `/api/auth/login`, `/api/auth/register`, `/api/auth/logout` |
+| Current user | `GET` | `/api/me` |
+| Workout sessions | `GET`, `POST`, `DELETE` | `/api/sessions`, `/api/sessions/<id>` |
+| Exercise logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/exercise-logs`, `/api/exercise-logs/<id>` |
+| Food logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/food-logs`, `/api/food-logs/<id>` |
 | Exercise catalog | `GET` | `/api/exercises?search=bench` |
 | USDA food search | `GET` | `/api/foods?search=chicken` |
+| Admin user deletion | `DELETE` | `/api/users/<id>` |
+
+API errors use a consistent `{"error": "..."}` JSON shape, including unknown API routes. Invalid input returns `400`, unauthenticated requests return `401`, forbidden actions return `403`, missing resources return `404`, and unsupported content types return `415`. Item `PATCH` and `DELETE` requests use the resource ID in the URL; successful item deletions return `204 No Content`. The previous `/login`, `/register`, and `/logout` routes, body-ID food-log routes, and `/api/admin/delete` remain available for compatibility.
 
 ## Admin Users
 

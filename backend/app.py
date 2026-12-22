@@ -2,6 +2,7 @@ import firebase_admin
 import math
 from firebase_admin import auth, credentials
 from flask import Flask, redirect, render_template, request, session
+from werkzeug.exceptions import HTTPException
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from database import db
 from models import Exercise, Food, User, SessionLog, ExerciseLog, FoodLog
@@ -36,6 +37,22 @@ with app.app_context():
 def handle_csrf_error(_error):
     return {"error": "CSRF validation failed"}, 400
 
+@app.errorhandler(HTTPException)
+def handle_http_error(error):
+    if not request.path.startswith("/api/"):
+        return error
+
+    status_code = error.code or 500
+    messages = {
+        400: "Invalid request",
+        401: "Authentication required",
+        403: "Forbidden",
+        404: "Not found",
+        405: "Method not allowed",
+        415: "Unsupported media type",
+    }
+    return {"error": messages.get(status_code, "Request failed")}, status_code
+
 FIREBASE_API_KEY = os.getenv('FIREBASE_API_KEY')
 USDA_API_KEY = os.getenv('USDA_API_KEY')
 USDA_BASE = "https://api.nal.usda.gov/fdc/v1"
@@ -53,6 +70,7 @@ def dashboard():
         return redirect('/login')
     return render_template('dashboard.html')
 
+@app.route('/api/auth/register', methods=['POST'])
 @app.route('/register', methods=['POST'])
 def register():
 
@@ -73,6 +91,7 @@ def register():
         print('Registration Error: ', e)
         return{'error' : 'Registration failed'}, 400
 
+@app.route('/api/auth/login', methods=['POST'])
 @app.route('/login', methods=['GET', 'POST'])
 def login():
 
@@ -83,7 +102,7 @@ def login():
 
     user = User.query.filter_by(username=data['username']).first()
     if not user:
-        return {'error': 'Invalid username or password'}, 404
+        return {'error': 'Invalid username or password'}, 401
 
     firebase_auth_url = f"https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={FIREBASE_API_KEY}"
     payload = {"email": user.email, "password": data['password'], "returnSecureToken": True}
@@ -102,6 +121,7 @@ def login():
     except:
         return {'error': 'Invalid credentials'}, 401
 
+@app.route('/api/auth/logout', methods=['POST'])
 @app.route('/logout', methods=['POST'])
 def logout():
     session.pop("user_id", None)
@@ -145,7 +165,7 @@ def make_session():
     new_session = SessionLog(user_id = user.id)
     db.session.add(new_session)
     db.session.commit()
-    return {'session_id': new_session.id}, 201
+    return {'id': new_session.id, 'session_id': new_session.id}, 201
 
 @app.route("/api/sessions", methods = ["GET"])
 def get_sessions():
@@ -169,7 +189,7 @@ def get_session(id):
     if s is None:
         return {"error": "Session not found"}, 404
     log = ExerciseLog.query.filter_by(session_id = s.id).all()
-    result = { 'session_id': s.id, 'date': s.date.isoformat(),'exercises': [{'id': l.id, 'exercise_id': l.exercise_id, 'sets': l.sets, 'reps': l.reps, 'weight': l.weight, 'name': db.session.get(Exercise, l.exercise_id).name} for l in log]}
+    result = { 'id': s.id, 'session_id': s.id, 'date': s.date.isoformat(),'exercises': [{'id': l.id, 'exercise_id': l.exercise_id, 'sets': l.sets, 'reps': l.reps, 'weight': l.weight, 'name': db.session.get(Exercise, l.exercise_id).name} for l in log]}
     return result
 
 @app.route("/api/sessions/<int:id>", methods = ["DELETE"])
@@ -183,7 +203,7 @@ def delete_session(id):
     ExerciseLog.query.filter_by(session_id = s.id).delete()
     db.session.delete(s)
     db.session.commit()
-    return {'message' : "Session delete success"}, 200
+    return "", 204
 
 @app.route("/api/sessions", methods = ["DELETE"])
 def delete_sessions():
@@ -238,7 +258,7 @@ def make_exercise_log():
     new_entry = ExerciseLog(session_id = ses.id, exercise_id = ex_id.id, reps = reps, sets = sets, weight = weight)
     db.session.add(new_entry)
     db.session.commit()
-    return {'exerciselog_id': new_entry.id}, 201
+    return {'id': new_entry.id, 'exerciselog_id': new_entry.id}, 201
 
 @app.route("/api/exercise-logs", methods = ["GET"])
 def get_exercise_logs():
@@ -292,7 +312,14 @@ def edit_exercise_log(id):
     for field in changes:
         setattr(log, field, req[field])
     db.session.commit()
-    return {"message" : "Exercise log edit successful", "log_id" : log.id, "updated_fields" : changes}, 200
+    return {
+        "id": log.id,
+        "session_id": log.session_id,
+        "exercise_id": log.exercise_id,
+        "sets": log.sets,
+        "reps": log.reps,
+        "weight": log.weight,
+    }, 200
 
 @app.route("/api/exercise-logs/<int:id>", methods = ["DELETE"])
 def delete_exercise_log(id):
@@ -301,10 +328,10 @@ def delete_exercise_log(id):
         return {"error": "Authentication error"}, 401
     log = (ExerciseLog.query.join(SessionLog, ExerciseLog.session_id == SessionLog.id).filter(ExerciseLog.id == id, SessionLog.user_id == user.id).first())
     if log is None:
-        return {"error": "No exercise log found"}, 401
+        return {"error": "Exercise log not found"}, 404
     db.session.delete(log)
     db.session.commit()
-    return{"message" : "Exercise log deletion successful"}, 200
+    return "", 204
 
 #######################################################################
 
@@ -358,7 +385,10 @@ def get_food_logs():
     if user is None:
         return {"error" : "Authentication Error"}, 401
 
-    day = date.fromisoformat(request.args.get("date")) if request.args.get("date") else date.today()
+    try:
+        day = date.fromisoformat(request.args.get("date")) if request.args.get("date") else date.today()
+    except ValueError:
+        return {"error": "Invalid date"}, 400
     logs = FoodLog.query.filter_by(user_id = user.id, date = day).all()
 
     res = []
@@ -398,24 +428,26 @@ def make_food_log():
 
     return {"id" : new_entry.id, "food_id" : food.id, "food_name" : food.name, "calories" : food.calories, "protein" : food.protein, "fat" : food.fats, "carbs" : food.carbs, "servings" : servings}, 201
 
-@app.route('/api/food-logs', methods=['DELETE'])
-def delete_food_entry():
+@app.route('/api/food-logs/<int:log_id>', methods=['DELETE'])
+@app.route('/api/food-logs', methods=['DELETE'], defaults={'log_id': None})
+def delete_food_entry(log_id):
     user = get_current_user()
     if user is None:
-        return {"error" : "Authentication Error"}, 401
+        return {"error": "Authentication required"}, 401
 
-    data = request.get_json()
-    if not isinstance(data,dict):
-        return {"error" : "Invalid data"}, 400
+    if log_id is None:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or type(data.get("id")) is not int:
+            return {"error": "A valid food log ID is required"}, 400
+        log_id = data["id"]
 
-    log_id = data.get("id")
     log = db.session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
-        return {"error": "Invalid query"}, 404
+        return {"error": "Food log not found"}, 404
 
     db.session.delete(log)
     db.session.commit()
-    return {"message" : "Food entry deleted"}, 200
+    return "", 204
 
 @app.route('/api/foods', methods=['GET'])
 def search_foods():
@@ -444,20 +476,24 @@ def search_foods():
         res.append({"fdc_id" : food.get("fdcId"), "name" : food.get("description"), "calories" : cals})
     return res, 200   
     
-@app.route('/api/food-logs', methods=['PATCH'])
-def edit_log():
+@app.route('/api/food-logs/<int:log_id>', methods=['PATCH'])
+@app.route('/api/food-logs', methods=['PATCH'], defaults={'log_id': None})
+def edit_log(log_id):
     user = get_current_user()
     if user is None:
-        return {"error" : "Authentication Error"}, 401
+        return {"error": "Authentication required"}, 401
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not isinstance(data, dict):
-        return {"error" : "Invalid update"}, 400
+        return {"error": "A JSON object is required"}, 400
 
-    log_id = data.get("id")
+    if log_id is None:
+        if type(data.get("id")) is not int:
+            return {"error": "A valid food log ID is required"}, 400
+        log_id = data["id"]
     log = db.session.get(FoodLog, log_id)
     if log is None or log.user_id != user.id:
-        return {"error": "Invalid query"}, 404
+        return {"error": "Food log not found"}, 404
 
     servings = data.get("servings")
     if type(servings) not in (int, float) or servings <= 0 or not math.isfinite(servings):
@@ -467,23 +503,22 @@ def edit_log():
     db.session.commit()
 
     food = db.session.get(Food, log.food_id)
-    return {"id" : log.id, "food_id" : food.id, "food_name" : food.name, "calories" : food.calories, "protein" : food.protein, "fat" : food.fats, "carbs" : food.carbs, "servings" : servings}, 200
+    return {"id": log.id, "food_id": food.id, "food_name": food.name, "calories": food.calories, "protein": food.protein, "fat": food.fats, "carbs": food.carbs, "servings": log.quantity}, 200
 
-@app.route('/api/admin/delete', methods=['DELETE'])
-def delete_user():
+@app.route('/api/users/<int:user_id>', methods=['DELETE'])
+@app.route('/api/admin/delete', methods=['DELETE'], defaults={'user_id': None})
+def delete_user(user_id):
     user = get_current_user()
     if user is None:
-        return {"error" : "Authentication Error"}, 401
+        return {"error": "Authentication required"}, 401
     if user.role != "admin":
-        return {"error" : "Authorization Error"}, 403
+        return {"error": "Forbidden"}, 403
 
-    data = request.get_json()
-    if not isinstance(data, dict):
-        return {"error" : "Invalid data"}, 400
-
-    user_id = data.get("id")
-    if not isinstance(user_id, int):
-        return {"error" : "Invalid user ID"}, 400
+    if user_id is None:
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or type(data.get("id")) is not int:
+            return {"error": "A valid user ID is required"}, 400
+        user_id = data["id"]
 
     db_user = db.session.get(User, user_id)
     if db_user is None:
@@ -491,7 +526,7 @@ def delete_user():
 
     db.session.delete(db_user)
     db.session.commit()
-    return {"message" : "User deleted"}, 200
+    return "", 204
 
 
 

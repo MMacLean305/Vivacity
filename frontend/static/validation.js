@@ -25,7 +25,7 @@ form.addEventListener('submit', async (e) => {
         return
     }
 
-    const url = email_input ? '/register' : '/login'
+    const url = email_input ? '/api/auth/register' : '/api/auth/login'
     const response = await fetch(url, {
         method: 'POST',
         headers: {
