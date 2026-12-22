@@ -1,4 +1,6 @@
 import re
+from datetime import date, datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import app as app_module
@@ -37,11 +39,100 @@ def test_landing_page(client):
     assert b"Vivacity" in response.data
 
 
+def test_firebase_credentials_relative_paths_resolve_from_project_root():
+    project_root = Path(app_module.__file__).resolve().parent.parent
+
+    assert app_module.resolve_firebase_credentials_path("serviceAccountKey.json") == (
+        project_root / "serviceAccountKey.json"
+    )
+
+    absolute_path = project_root / "credentials" / "firebase.json"
+    assert app_module.resolve_firebase_credentials_path(str(absolute_path)) == absolute_path
+
+
 def test_dashboard_redirects_anonymous_user(client):
     response = client.get("/dashboard")
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/login")
+
+
+def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client, app, models):
+    for path in ("/calendar", "/workout", "/meal", "/create"):
+        response = client.get(path)
+        assert response.status_code == 302
+        assert response.headers["Location"].endswith("/login")
+
+    add_user(app, models)
+    login_test_user(client)
+
+    for path, heading in (
+        ("/dashboard", b"Today's sessions"),
+        ("/calendar", b"Calendar"),
+        ("/workout", b"New workout"),
+        ("/meal", b"Log a meal"),
+    ):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert heading in response.data
+        assert b"Main navigation" in response.data
+
+    legacy_create = client.get("/create")
+    assert legacy_create.status_code == 302
+    assert legacy_create.headers["Location"].endswith("/workout")
+
+    legacy_meal = client.get("/create?date=2025-03-12")
+    assert legacy_meal.status_code == 302
+    assert legacy_meal.headers["Location"].endswith("/meal?date=2025-03-12")
+
+
+def test_calendar_api_summarizes_workouts_and_food_logs(client, app, models):
+    user_id = add_user(app, models)
+    login_test_user(client)
+
+    with app.app_context():
+        workout = models["SessionLog"](
+            user_id=user_id,
+            date=datetime(2025, 3, 12, 14, 30, tzinfo=timezone.utc),
+        )
+        food = models["Food"](
+            fdcId=123,
+            name="Oats",
+            calories=150,
+            fats=3,
+            protein=5,
+            carbs=27,
+        )
+        db.session.add_all([workout, food])
+        db.session.flush()
+        food_log = models["FoodLog"](
+            user_id=user_id,
+            food_id=food.id,
+            quantity=1,
+            date=date(2025, 3, 12),
+        )
+        db.session.add(food_log)
+        db.session.commit()
+
+    response = client.get("/api/calendar?month=2025-03")
+
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "month": "2025-03",
+        "days": [
+            {"date": "2025-03-12", "session_count": 1, "food_count": 1}
+        ],
+    }
+
+
+def test_calendar_api_rejects_invalid_month(client, app, models):
+    add_user(app, models)
+    login_test_user(client)
+
+    response = client.get("/api/calendar?month=2025-13")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Invalid month; expected YYYY-MM"}
 
 
 def test_register_creates_firebase_and_database_user(client, app, models, monkeypatch):

@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+
+{% block title %}New meal | Vivacity{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <p class="eyebrow">NUTRITION</p>
+        <h1>Log a meal</h1>
+        <p class="row-sub">Search USDA foods and add a serving to your daily log.</p>
+    </section>
+
+    <section class="card create-card meal-card">
+        <label for="food-date">Log date</label>
+        <input id="food-date" type="date">
+        <label for="food-search">Search foods</label>
+        <input id="food-search" type="search" placeholder="e.g. chicken breast" autocomplete="off">
+        <ul id="food-results" class="search-results"></ul>
+        <label for="food-servings">Servings (100g each)</label>
+        <input id="food-servings" type="number" min="0.25" step="0.25" value="1">
+        <p id="food-error" class="error" role="alert"></p>
+        <button id="food-save" class="btn-primary" type="button">Add food</button>
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ url_for('static', filename='meal.js') }}"></script>
+{% endblock %}

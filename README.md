@@ -9,6 +9,7 @@ Vivacity is a web-based workout and nutrition tracker built with Flask. Users ca
 - Exercise search and workout history
 - Food search through the USDA FoodData Central API
 - Daily food logs with calories, protein, fat, and carbohydrates
+- Separate home summary, activity calendar, workout creation, and meal logging screens
 - Editable and deletable workout and food entries
 - SQLite persistence through Flask-SQLAlchemy
 - Admin role support
@@ -33,8 +34,8 @@ Vivacity/
 │   ├── data/exercises.csv      # Exercise seed data
 │   └── requirements.txt        # Python dependencies
 └── frontend/
-    ├── templates/              # Jinja HTML templates
-    └── static/                 # CSS and JavaScript assets
+    ├── templates/              # Shared layout, home, calendar, and entry pages
+    └── static/                 # Styles and page-specific JavaScript
 ```
 
 ## Prerequisites
@@ -78,7 +79,7 @@ python -m pip install -r backend/requirements.txt
 
 ### 4. Configure Firebase
 
-Download a service account key from **Firebase Console > Project settings > Service accounts**. Save it in the repository root as `serviceAccountKey.json`, or place it elsewhere and set `FIREBASE_CREDENTIALS_PATH` to its absolute path.
+Download a service account key from **Firebase Console > Project settings > Service accounts**. Save it in the repository root as `serviceAccountKey.json`, or set `FIREBASE_CREDENTIALS_PATH` to its path. Relative paths are resolved from the repository root; absolute paths are also supported.
 
 Create a `.env` file in the repository root:
 
@@ -130,6 +131,7 @@ The application exposes endpoints for authentication, sessions, exercise logs, f
 | Authentication | `POST` | `/api/auth/login`, `/api/auth/register`, `/api/auth/logout` |
 | Current user | `GET` | `/api/me` |
 | Workout sessions | `GET`, `POST`, `DELETE` | `/api/sessions`, `/api/sessions/<id>` |
+| Calendar activity | `GET` | `/api/calendar?month=YYYY-MM` |
 | Exercise logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/exercise-logs`, `/api/exercise-logs/<id>` |
 | Food logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/food-logs`, `/api/food-logs/<id>` |
 | Exercise catalog | `GET` | `/api/exercises?search=bench` |

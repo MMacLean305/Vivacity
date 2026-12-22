@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vivacity{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body>
+    <header class="app-header card">
+        <a class="brand" href="{{ url_for('dashboard') }}">VIVACITY</a>
+        <nav class="primary-nav" aria-label="Main navigation">
+            <a href="{{ url_for('dashboard') }}" {% if active_page == "home" %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('calendar_page') }}" {% if active_page == "calendar" %}aria-current="page"{% endif %}>Calendar</a>
+            <a href="{{ url_for('workout_page') }}" {% if active_page == "workout" %}aria-current="page"{% endif %}>New workout</a>
+            <a href="{{ url_for('meal_page') }}" {% if active_page == "meal" %}aria-current="page"{% endif %}>New meal</a>
+        </nav>
+        <div class="account-actions">
+            <span id="username" class="row-sub"></span>
+            <button id="logout-btn" class="btn-small" type="button">Log out</button>
+        </div>
+    </header>
+
+    <main class="page-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+    {% block page_scripts %}{% endblock %}
+</body>
+</html>
