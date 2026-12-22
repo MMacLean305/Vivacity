@@ -56,6 +56,10 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "time_format": "12h",
     }
 
+    page = client.get("/dashboard")
+    assert b'<html lang="en" data-theme="system" data-contrast="normal">' in page.data
+    assert page.data.index(b"data-theme") < page.data.index(b"dashboard.css")
+
     headers = csrf_headers(client)
     updates = (
         ("/api/preferences/theme", {"theme": "dark"}),
@@ -77,6 +81,9 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "energy_unit": "kj",
         "time_format": "24h",
     }
+
+    page = client.get("/dashboard")
+    assert b'<html lang="en" data-theme="dark" data-contrast="high">' in page.data
 
     invalid_value = client.patch(
         "/api/preferences/theme",

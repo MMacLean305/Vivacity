@@ -1,5 +1,6 @@
 from flask import redirect, render_template, request, url_for
 
+from models import Preferences
 from services.users import get_current_user
 
 
@@ -13,9 +14,17 @@ SETTINGS_SECTIONS = {
 
 
 def render_app_page(template, active_page, **context):
-    if get_current_user() is None:
+    user = get_current_user()
+    if user is None:
         return redirect("/login")
-    return render_template(template, active_page=active_page, **context)
+    preferences = Preferences.query.filter_by(user_id=user.id).first()
+    return render_template(
+        template,
+        active_page=active_page,
+        theme=preferences.theme if preferences else "system",
+        contrast=preferences.contrast if preferences else "normal",
+        **context,
+    )
 
 
 def landing():
