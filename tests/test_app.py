@@ -1,4 +1,5 @@
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import app as app_module
@@ -35,6 +36,17 @@ def test_landing_page(client):
 
     assert response.status_code == 200
     assert b"Vivacity" in response.data
+
+
+def test_firebase_credentials_relative_paths_resolve_from_project_root():
+    project_root = Path(app_module.__file__).resolve().parent.parent
+
+    assert app_module.resolve_firebase_credentials_path("serviceAccountKey.json") == (
+        project_root / "serviceAccountKey.json"
+    )
+
+    absolute_path = project_root / "credentials" / "firebase.json"
+    assert app_module.resolve_firebase_credentials_path(str(absolute_path)) == absolute_path
 
 
 def test_dashboard_redirects_anonymous_user(client):

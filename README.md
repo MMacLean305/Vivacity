@@ -78,7 +78,7 @@ python -m pip install -r backend/requirements.txt
 
 ### 4. Configure Firebase
 
-Download a service account key from **Firebase Console > Project settings > Service accounts**. Save it in the repository root as `serviceAccountKey.json`, or place it elsewhere and set `FIREBASE_CREDENTIALS_PATH` to its absolute path.
+Download a service account key from **Firebase Console > Project settings > Service accounts**. Save it in the repository root as `serviceAccountKey.json`, or set `FIREBASE_CREDENTIALS_PATH` to its path. Relative paths are resolved from the repository root; absolute paths are also supported.
 
 Create a `.env` file in the repository root:
 
