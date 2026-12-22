@@ -1,14 +1,151 @@
 # Vivacity
 
+Vivacity is a web-based workout and nutrition tracker built with Flask. Users can create accounts, start workout sessions, record exercises with sets and repetitions, and track meals and macronutrients by day.
 
 ## Features
 
+- User registration and login with Firebase Authentication
+- Session-based workout logging
+- Exercise search and workout history
+- Food search through the USDA FoodData Central API
+- Daily food logs with calories, protein, fat, and carbohydrates
+- Editable and deletable workout and food entries
+- SQLite persistence through Flask-SQLAlchemy
+- Admin role support
 
-## Getting Started
+## Technology Stack
 
+- **Backend:** Python, Flask
+- **Database:** SQLite, Flask-SQLAlchemy
+- **Authentication:** Firebase Admin SDK and Firebase Identity Toolkit
+- **Food data:** USDA FoodData Central API
+- **Frontend:** HTML, CSS, JavaScript
 
+## Project Structure
+
+```text
+Vivacity/
+├── backend/
+│   ├── app.py                  # Flask application and API routes
+│   ├── database.py             # SQLAlchemy database instance
+│   ├── models/                 # User, exercise, session, and food models
+│   ├── seeding/                # Exercise database seed script
+│   ├── data/exercises.csv      # Exercise seed data
+│   └── requirements.txt        # Python dependencies
+└── frontend/
+    ├── templates/              # Jinja HTML templates
+    └── static/                 # CSS and JavaScript assets
+```
+
+## Prerequisites
+
+- Python 3.10 or newer
+- A Firebase project
+- A Firebase service account key
+- A USDA FoodData Central API key
+
+## Local Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/MMacLean305/Vivacity.git
+cd Vivacity
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows:**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS/Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r backend/requirements.txt
+```
+
+### 4. Configure Firebase
+
+Download a service account key from **Firebase Console > Project settings > Service accounts**. Save it in the repository root as `serviceAccountKey.json`, or place it elsewhere and set `FIREBASE_CREDENTIALS_PATH` to its absolute path.
+
+Create a `.env` file in the repository root:
+
+```dotenv
+FLASK_SECRET_KEY=replace-with-a-long-random-secret
+FIREBASE_CREDENTIALS_PATH=serviceAccountKey.json
+FIREBASE_API_KEY=your-firebase-web-api-key
+USDA_API_KEY=your-usda-api-key
+```
+
+The service account key and `.env` file are excluded by `.gitignore` and must not be committed.
+
+### 5. Seed the exercise catalog
+
+From the repository root:
+
+```bash
+cd backend
+python seeding/seed_exercises.py
+```
+
+The seed script creates the SQLite database tables and imports exercises from `backend/data/exercises.csv`.
+
+### 6. Start the application
+
+From the `backend` directory:
+
+```bash
+python app.py
+```
+
+Open `http://127.0.0.1:5000` in a browser.
+
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---:|---|
+| `FLASK_SECRET_KEY` | Yes | Secret key used to sign Flask session cookies |
+| `FIREBASE_CREDENTIALS_PATH` | Yes | Path to the Firebase service account JSON file |
+| `FIREBASE_API_KEY` | Yes | Firebase web API key used for password sign-in |
+| `USDA_API_KEY` | Yes | USDA FoodData Central API key |
+
+## API Overview
+
+The application exposes endpoints for authentication, sessions, exercise logs, food logs, food search, and exercise search.
+
+| Area | Methods | Example route |
+|---|---|---|
+| Authentication | `GET`, `POST` | `/login`, `/register`, `/logout`, `/api/me` |
+| Workout sessions | `GET`, `POST`, `DELETE` | `/api/sessions` |
+| Exercise logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/exercise-logs/<id>` |
+| Food logs | `GET`, `POST`, `PATCH`, `DELETE` | `/api/food-logs` |
+| Exercise catalog | `GET` | `/api/exercises?search=bench` |
+| USDA food search | `GET` | `/api/foods?search=chicken` |
+
+## Admin Users
+
+An existing user can be promoted to the `admin` role from the `backend` directory:
+
+```bash
+python admin.py <username>
+```
+
+Only authenticated users with the `admin` role can use the delete-user endpoint.
 
 ## Team
-Matthew MacLean - Backend Developer / Product Owner
-Ashwin Guda - Fullstack Developer / Scrum Master
-Austin Taylor - Fronted Developer
+
+- Matthew MacLean - Backend Developer / Product Owner
+- Ashwin Guda - Fullstack Developer / Scrum Master
+- Austin Taylor - Frontend Developer
