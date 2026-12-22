@@ -52,7 +52,7 @@ def test_register_creates_firebase_and_database_user(client, app, models, monkey
     )
 
     response = client.post(
-        "/register",
+        "/api/auth/register",
         headers=csrf_headers(client),
         json={
             "email": "new@example.com",
@@ -104,7 +104,7 @@ def test_login_success_stores_firebase_uid(client, app, models, monkeypatch):
     monkeypatch.setattr(app_module.requests, "post", lambda *args, **kwargs: LoginResponse())
 
     response = client.post(
-        "/login",
+        "/api/auth/login",
         headers=csrf_headers(client),
         json={"username": "testuser", "password": "password123"},
     )
@@ -122,7 +122,7 @@ def test_login_rejects_unknown_user(client):
         json={"username": "missing", "password": "password123"},
     )
 
-    assert response.status_code == 404
+    assert response.status_code == 401
     assert response.get_json() == {"error": "Invalid username or password"}
 
 
@@ -132,7 +132,7 @@ def test_workout_session_crud(client, app, models):
 
     created = client.post("/api/sessions", headers=csrf_headers(client))
     assert created.status_code == 201
-    session_id = created.get_json()["session_id"]
+    session_id = created.get_json()["id"]
 
     sessions = client.get("/api/sessions")
     assert sessions.status_code == 200
@@ -147,7 +147,7 @@ def test_workout_session_crud(client, app, models):
         f"/api/sessions/{session_id}",
         headers=csrf_headers(client),
     )
-    assert deleted.status_code == 200
+    assert deleted.status_code == 204
     assert client.get("/api/sessions").get_json() == []
 
 
@@ -196,7 +196,7 @@ def test_exercise_log_validates_values_and_prevents_cross_user_access(client, ap
         },
     )
     assert created.status_code == 201
-    log_id = created.get_json()["exerciselog_id"]
+    log_id = created.get_json()["id"]
 
     updated = client.patch(
         f"/api/exercise-logs/{log_id}",
@@ -204,12 +204,32 @@ def test_exercise_log_validates_values_and_prevents_cross_user_access(client, ap
         json={"sets": 4, "reps": 8, "weight": 145},
     )
     assert updated.status_code == 200
+    assert updated.get_json() == {
+        "id": log_id,
+        "session_id": session_id,
+        "exercise_id": exercise_id,
+        "sets": 4,
+        "reps": 8,
+        "weight": 145,
+    }
 
     with client.session_transaction() as flask_session:
         flask_session["user_id"] = "firebase-2"
 
     forbidden = client.get(f"/api/exercise-logs/{log_id}")
     assert forbidden.status_code == 404
+
+    login_test_user(client)
+    deleted = client.delete(
+        f"/api/exercise-logs/{log_id}",
+        headers=csrf_headers(client),
+    )
+    assert deleted.status_code == 204
+    missing = client.delete(
+        f"/api/exercise-logs/{log_id}",
+        headers=csrf_headers(client),
+    )
+    assert missing.status_code == 404
 
 
 def test_food_log_search_create_edit_and_delete(client, app, models, monkeypatch):
@@ -265,19 +285,18 @@ def test_food_log_search_create_edit_and_delete(client, app, models, monkeypatch
     log_id = created.get_json()["id"]
 
     updated = client.patch(
-        "/api/food-logs",
+        f"/api/food-logs/{log_id}",
         headers=csrf_headers(client),
-        json={"id": log_id, "servings": 2},
+        json={"servings": 2},
     )
     assert updated.status_code == 200
     assert updated.get_json()["servings"] == 2
 
     deleted = client.delete(
-        "/api/food-logs",
+        f"/api/food-logs/{log_id}",
         headers=csrf_headers(client),
-        json={"id": log_id},
     )
-    assert deleted.status_code == 200
+    assert deleted.status_code == 204
     assert client.get("/api/food-logs?date=2026-12-21").get_json() == []
 
 
@@ -295,14 +314,81 @@ def test_admin_can_delete_user_but_member_cannot(client, app, models):
 
     login_test_user(client, "firebase-admin")
     deleted = client.delete(
-        "/api/admin/delete",
+        f"/api/users/{member_id}",
         headers=csrf_headers(client),
-        json={"id": member_id},
     )
-    assert deleted.status_code == 200
+    assert deleted.status_code == 204
 
     with app.app_context():
         assert db.session.get(models["User"], member_id) is None
+
+
+def test_legacy_food_log_item_routes_remain_supported(client, app, models):
+    user_id = add_user(app, models)
+    login_test_user(client)
+
+    with app.app_context():
+        food = models["Food"](
+            fdcId=123,
+            name="Chicken Breast",
+            calories=165,
+            fats=3.6,
+            protein=31,
+            carbs=0,
+        )
+        db.session.add(food)
+        db.session.flush()
+        log = models["FoodLog"](user_id=user_id, food_id=food.id, quantity=1)
+        db.session.add(log)
+        db.session.commit()
+        log_id = log.id
+
+    updated = client.patch(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id, "servings": 2},
+    )
+    assert updated.status_code == 200
+    assert updated.get_json()["servings"] == 2
+
+    deleted = client.delete(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id},
+    )
+    assert deleted.status_code == 204
+
+
+def test_invalid_food_log_date_returns_json_client_error(client, app, models):
+    add_user(app, models)
+    login_test_user(client)
+
+    response = client.get("/api/food-logs?date=not-a-date")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Invalid date"}
+
+
+def test_unknown_api_route_returns_json_error(client):
+    response = client.get("/api/not-a-route")
+
+    assert response.status_code == 404
+    assert response.get_json() == {"error": "Not found"}
+
+
+def test_api_unsupported_media_type_returns_json_error(client, app, models):
+    add_user(app, models)
+    login_test_user(client)
+
+    response = client.post(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        data="not-json",
+        content_type="text/plain",
+    )
+
+    assert response.status_code == 415
+    assert response.get_json() == {"error": "Unsupported media type"}
 
 
 def test_state_changing_request_requires_valid_csrf_token(client):
