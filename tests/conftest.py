@@ -33,7 +33,7 @@ import pytest
 def app():
     app_module.app.config.update(
         TESTING=True,
-        WTF_CSRF_ENABLED=False,
+        WTF_CSRF_ENABLED=True,
         SQLALCHEMY_DATABASE_URI="sqlite:///:memory:",
     )
 

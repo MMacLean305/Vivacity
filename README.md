@@ -153,7 +153,7 @@ python -m pip install -r backend/requirements-dev.txt
 pytest
 ```
 
-The tests use an isolated in-memory SQLite database and mock Firebase authentication and external HTTP requests.
+The tests use an isolated in-memory SQLite database and mock Firebase authentication and external HTTP requests. State-changing browser requests must include the CSRF token rendered in the page's `csrf-token` meta tag as an `X-CSRFToken` header.
 
 ## Team
 

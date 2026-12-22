@@ -1,5 +1,6 @@
 let currentSessionId = null
 let currentFoodDate = new Date()
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content
 
 //Header and Welcome
 async function loadName(){
@@ -72,13 +73,19 @@ async function loadSessions(){
 //listeners 
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
-    const res = await fetch('/logout', {method: 'POST'})
+    const res = await fetch('/logout', {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfToken}
+    })
     if (!res.ok) return
     window.location.href = '/login'
 })
 
 document.getElementById('start-session-btn').addEventListener('click', async () => {
-    const res = await fetch('/api/sessions', {method: 'POST'})
+    const res = await fetch('/api/sessions', {
+        method: 'POST',
+        headers: {'X-CSRFToken': csrfToken}
+    })
     if (!res.ok) return
 
     const response = await res.json()
@@ -213,7 +220,10 @@ document.getElementById('food-next').addEventListener('click', () => {
 
         const res = await fetch('/api/exercise-logs', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
             body: JSON.stringify({
                 exercise_id: selectedExercise.id,
                 sets: set,
@@ -333,7 +343,10 @@ async function loadFoodLog(){
 
             const res = await fetch('/api/food-logs', {
                 method: 'PATCH',
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
                 body: JSON.stringify({id: f.id, servings: newServings})
             })
             if (res.ok){
@@ -348,7 +361,10 @@ async function loadFoodLog(){
         deleteBtn.addEventListener('click', async () => {
             const res = await fetch('/api/food-logs', {
                 method: 'DELETE',
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
                 body: JSON.stringify({id: f.id})
             })
             if (res.ok){
@@ -466,7 +482,10 @@ function addFood(){
 
         const res = await fetch('/api/food-logs', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
             body: JSON.stringify({
                 fdc_id: selectedFood.fdc_id,
                 servings: servings,

@@ -1,7 +1,15 @@
+import re
 from types import SimpleNamespace
 
 import app as app_module
 from database import db
+
+
+def csrf_headers(client):
+    response = client.get("/login")
+    match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', response.data)
+    assert match is not None
+    return {"X-CSRFToken": match.group(1).decode()}
 
 
 def add_user(app, models, username="testuser", role="member", firebase_uid="firebase-1"):
@@ -45,6 +53,7 @@ def test_register_creates_firebase_and_database_user(client, app, models, monkey
 
     response = client.post(
         "/register",
+        headers=csrf_headers(client),
         json={
             "email": "new@example.com",
             "username": "newuser",
@@ -70,6 +79,7 @@ def test_register_rolls_back_and_reports_failure(client, monkeypatch):
 
     response = client.post(
         "/register",
+        headers=csrf_headers(client),
         json={
             "email": "failure@example.com",
             "username": "failure",
@@ -95,6 +105,7 @@ def test_login_success_stores_firebase_uid(client, app, models, monkeypatch):
 
     response = client.post(
         "/login",
+        headers=csrf_headers(client),
         json={"username": "testuser", "password": "password123"},
     )
 
@@ -107,6 +118,7 @@ def test_login_success_stores_firebase_uid(client, app, models, monkeypatch):
 def test_login_rejects_unknown_user(client):
     response = client.post(
         "/login",
+        headers=csrf_headers(client),
         json={"username": "missing", "password": "password123"},
     )
 
@@ -118,7 +130,7 @@ def test_workout_session_crud(client, app, models):
     user_id = add_user(app, models)
     login_test_user(client)
 
-    created = client.post("/api/sessions")
+    created = client.post("/api/sessions", headers=csrf_headers(client))
     assert created.status_code == 201
     session_id = created.get_json()["session_id"]
 
@@ -131,7 +143,10 @@ def test_workout_session_crud(client, app, models):
         session_log = db.session.get(models["SessionLog"], session_id)
         assert session_log.user_id == user_id
 
-    deleted = client.delete(f"/api/sessions/{session_id}")
+    deleted = client.delete(
+        f"/api/sessions/{session_id}",
+        headers=csrf_headers(client),
+    )
     assert deleted.status_code == 200
     assert client.get("/api/sessions").get_json() == []
 
@@ -158,6 +173,7 @@ def test_exercise_log_validates_values_and_prevents_cross_user_access(client, ap
 
     invalid = client.post(
         "/api/exercise-logs",
+        headers=csrf_headers(client),
         json={
             "session_id": session_id,
             "exercise_id": exercise_id,
@@ -170,6 +186,7 @@ def test_exercise_log_validates_values_and_prevents_cross_user_access(client, ap
 
     created = client.post(
         "/api/exercise-logs",
+        headers=csrf_headers(client),
         json={
             "session_id": session_id,
             "exercise_id": exercise_id,
@@ -183,6 +200,7 @@ def test_exercise_log_validates_values_and_prevents_cross_user_access(client, ap
 
     updated = client.patch(
         f"/api/exercise-logs/{log_id}",
+        headers=csrf_headers(client),
         json={"sets": 4, "reps": 8, "weight": 145},
     )
     assert updated.status_code == 200
@@ -240,16 +258,25 @@ def test_food_log_search_create_edit_and_delete(client, app, models, monkeypatch
 
     created = client.post(
         "/api/food-logs",
+        headers=csrf_headers(client),
         json={"fdc_id": 123, "servings": 1, "date": "2026-12-21"},
     )
     assert created.status_code == 201
     log_id = created.get_json()["id"]
 
-    updated = client.patch("/api/food-logs", json={"id": log_id, "servings": 2})
+    updated = client.patch(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id, "servings": 2},
+    )
     assert updated.status_code == 200
     assert updated.get_json()["servings"] == 2
 
-    deleted = client.delete("/api/food-logs", json={"id": log_id})
+    deleted = client.delete(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id},
+    )
     assert deleted.status_code == 200
     assert client.get("/api/food-logs?date=2026-12-21").get_json() == []
 
@@ -259,12 +286,34 @@ def test_admin_can_delete_user_but_member_cannot(client, app, models):
     member_id = add_user(app, models, username="member", role="member", firebase_uid="firebase-member")
     login_test_user(client, "firebase-member")
 
-    denied = client.delete("/api/admin/delete", json={"id": admin_id})
+    denied = client.delete(
+        "/api/admin/delete",
+        headers=csrf_headers(client),
+        json={"id": admin_id},
+    )
     assert denied.status_code == 403
 
     login_test_user(client, "firebase-admin")
-    deleted = client.delete("/api/admin/delete", json={"id": member_id})
+    deleted = client.delete(
+        "/api/admin/delete",
+        headers=csrf_headers(client),
+        json={"id": member_id},
+    )
     assert deleted.status_code == 200
 
     with app.app_context():
         assert db.session.get(models["User"], member_id) is None
+
+
+def test_state_changing_request_requires_valid_csrf_token(client):
+    missing_token = client.post("/register", json={})
+    assert missing_token.status_code == 400
+    assert missing_token.get_json() == {"error": "CSRF validation failed"}
+
+    invalid_token = client.post(
+        "/register",
+        headers={"X-CSRFToken": "invalid"},
+        json={},
+    )
+    assert invalid_token.status_code == 400
+    assert invalid_token.get_json() == {"error": "CSRF validation failed"}
