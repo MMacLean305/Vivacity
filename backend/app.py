@@ -1,14 +1,14 @@
 import firebase_admin
 import math
 from firebase_admin import auth, credentials
-from flask import Flask, redirect, render_template, request, session
+from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from database import db
 from models import Exercise, Food, User, SessionLog, ExerciseLog, FoodLog
 import requests
 import os
-from datetime import date
+from datetime import date, datetime, time, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -75,10 +75,32 @@ def landing():
 #LOGIN / REGISTER ENDPOINTS#
 @app.route('/dashboard')
 def dashboard():
-    user = get_current_user()
-    if user is None:
+    return render_app_page("dashboard.html", "home")
+
+@app.route('/calendar')
+def calendar_page():
+    return render_app_page("calendar.html", "calendar")
+
+@app.route('/workout')
+def workout_page():
+    return render_app_page("workout.html", "workout")
+
+@app.route('/meal')
+def meal_page():
+    return render_app_page("meal.html", "meal")
+
+@app.route('/create')
+def create_page():
+    if get_current_user() is None:
         return redirect('/login')
-    return render_template('dashboard.html')
+    if request.args.get("date"):
+        return redirect(url_for("meal_page", date=request.args["date"]))
+    return redirect(url_for("workout_page"))
+
+def render_app_page(template, active_page):
+    if get_current_user() is None:
+        return redirect('/login')
+    return render_template(template, active_page=active_page)
 
 @app.route('/api/auth/register', methods=['POST'])
 @app.route('/register', methods=['POST'])
@@ -214,6 +236,61 @@ def delete_session(id):
     db.session.delete(s)
     db.session.commit()
     return "", 204
+
+@app.route("/api/calendar", methods=["GET"])
+def get_calendar_activity():
+    user = get_current_user()
+    if user is None:
+        return {"error": "Authentication required"}, 401
+
+    month_value = request.args.get("month", date.today().strftime("%Y-%m"))
+    try:
+        month_start = datetime.strptime(month_value, "%Y-%m").date()
+    except ValueError:
+        return {"error": "Invalid month; expected YYYY-MM"}, 400
+
+    if month_start.strftime("%Y-%m") != month_value:
+        return {"error": "Invalid month; expected YYYY-MM"}, 400
+
+    next_month_year = month_start.year + (1 if month_start.month == 12 else 0)
+    next_month_number = 1 if month_start.month == 12 else month_start.month + 1
+    next_month = date(next_month_year, next_month_number, 1)
+    first_timestamp = datetime.combine(month_start, time.min, timezone.utc)
+    next_timestamp = datetime.combine(next_month, time.min, timezone.utc)
+
+    activity = {}
+    sessions = SessionLog.query.filter(
+        SessionLog.user_id == user.id,
+        SessionLog.date >= first_timestamp,
+        SessionLog.date < next_timestamp,
+    ).all()
+    for workout in sessions:
+        day = workout.date.date().isoformat()
+        activity.setdefault(day, {"session_count": 0, "food_count": 0})
+        activity[day]["session_count"] += 1
+
+    food_days = (
+        db.session.query(FoodLog.date, db.func.count(FoodLog.id))
+        .filter(
+            FoodLog.user_id == user.id,
+            FoodLog.date >= month_start,
+            FoodLog.date < next_month,
+        )
+        .group_by(FoodLog.date)
+        .all()
+    )
+    for day, count in food_days:
+        day_key = day.isoformat()
+        activity.setdefault(day_key, {"session_count": 0, "food_count": 0})
+        activity[day_key]["food_count"] = count
+
+    return {
+        "month": month_value,
+        "days": [
+            {"date": day, **counts}
+            for day, counts in sorted(activity.items())
+        ],
+    }, 200
 
 @app.route("/api/sessions", methods = ["DELETE"])
 def delete_sessions():

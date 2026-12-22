@@ -56,6 +56,321 @@ h3 {
     gap: 20px;
 }
 
+.page-content {
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.app-header {
+    max-width: 1180px;
+    margin: 0 auto 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.app-header .brand {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.primary-nav,
+.account-actions,
+.summary-heading,
+.selected-day-heading,
+.calendar-toolbar,
+.calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.primary-nav a,
+.text-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.primary-nav a[aria-current="page"],
+.primary-nav a:hover,
+.text-link:hover {
+    color: var(--text);
+}
+
+.account-actions {
+    justify-content: flex-end;
+}
+
+.welcome-card,
+.summary-heading,
+.selected-day-heading,
+.calendar-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.selected-day-heading .button-link {
+    color: var(--text);
+}
+
+.selected-day-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.welcome-card h1,
+.page-heading h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 36px);
+}
+
+.page-heading {
+    margin: 12px 0 24px;
+}
+
+.page-heading .row-sub {
+    margin-bottom: 0;
+}
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.summary-grid,
+.create-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.summary-card,
+.create-card {
+    min-width: 0;
+}
+
+.summary-card h2,
+.create-card h2,
+.selected-day-card h2 {
+    font-size: 21px;
+}
+
+.summary-heading {
+    margin-bottom: 10px;
+}
+
+.summary-heading .text-link {
+    font-size: 13px;
+}
+
+.summary-list {
+    max-height: 360px;
+}
+
+.summary-row {
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+.summary-row:last-child {
+    border-bottom: 0;
+}
+
+.calorie-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 22px 0 8px;
+}
+
+.calorie-summary strong {
+    font-size: 30px;
+}
+
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.calendar-card {
+    width: 100%;
+}
+
+.calendar-header {
+    position: relative;
+    min-height: 40px;
+    margin-bottom: 20px;
+}
+
+.calendar-toolbar {
+    justify-content: center;
+    margin-bottom: 0;
+    position: absolute;
+    inset: 0;
+}
+
+.calendar-toolbar h2 {
+    min-width: 190px;
+    text-align: center;
+    font-size: 21px;
+}
+
+#calendar-today {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+}
+
+.calendar-weekdays {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.calendar-days {
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.calendar-day {
+    min-height: 74px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 14px;
+}
+
+.calendar-day.selected {
+    border-color: #fff;
+    background: var(--card-hover);
+}
+
+.calendar-day.today .calendar-day-number {
+    color: #a9d8d1;
+    font-weight: 700;
+}
+
+.calendar-markers {
+    min-height: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.workout-dot {
+    background: #8dbbff;
+}
+
+.food-dot {
+    background: #ffd166;
+}
+
+.calendar-legend {
+    margin-top: 18px;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.calendar-spacer {
+    min-height: 74px;
+}
+
+.selected-day-card h3,
+.create-card h3 {
+    margin: 12px 0 4px;
+}
+
+.detail-grid {
+    margin-top: 18px;
+}
+
+.create-card > .row-sub {
+    margin-bottom: 18px;
+}
+
+.create-card label {
+    margin-top: 14px;
+}
+
+.create-card input {
+    border-radius: 12px;
+}
+
+.create-card input[type="date"] {
+    color-scheme: dark;
+}
+
+.active-session-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    margin: 18px 0;
+    background: var(--card-hover);
+    border-radius: 16px;
+}
+
+.active-session-banner p {
+    margin: 4px 0 0;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.form-row input {
+    padding: 12px;
+}
+
+.subsection-title {
+    margin-top: 24px !important;
+}
+
+.search-results {
+    max-height: 200px;
+    margin: 0;
+}
+
+.search-results li {
+    padding: 10px;
+}
+
 .brand {
     font-size: 22px;
     font-weight: 700;
@@ -269,5 +584,76 @@ label {
 @media (max-width: 800px) {
     .grid {
         grid-template-columns: 1fr;
+    }
+
+    .app-header {
+        flex-wrap: wrap;
+    }
+
+    .primary-nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .summary-grid,
+    .create-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 14px;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    .account-actions {
+        gap: 8px;
+    }
+
+    .calendar-days {
+        gap: 2px;
+    }
+
+    .calendar-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+    }
+
+    .calendar-toolbar {
+        position: static;
+        width: 100%;
+        gap: 6px;
+    }
+
+    .calendar-toolbar h2 {
+        min-width: 0;
+        flex: 1;
+        font-size: 17px;
+    }
+
+    #calendar-today {
+        position: static;
+    }
+
+    .calendar-day {
+        min-height: 58px;
+        padding: 6px 2px;
+        font-size: 12px;
+    }
+
+    .calendar-spacer {
+        min-height: 58px;
+    }
+
+    .form-row {
+        gap: 6px;
     }
 }

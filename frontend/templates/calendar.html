@@ -1,0 +1,61 @@
+{% extends "app_base.html" %}
+
+{% block title %}Calendar | Vivacity{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <p class="eyebrow">YOUR ACTIVITY</p>
+        <h1>Calendar</h1>
+        <p class="row-sub">Select a day to review your workouts and food log.</p>
+    </section>
+
+    <section class="card calendar-card">
+        <div class="calendar-header">
+            <div class="calendar-toolbar">
+                <button id="year-prev" class="btn-small" type="button" aria-label="Previous year">&lt;&lt;</button>
+                <button id="month-prev" class="btn-small" type="button" aria-label="Previous month">&lsaquo;</button>
+                <h2 id="month-label"></h2>
+                <button id="month-next" class="btn-small" type="button" aria-label="Next month">&rsaquo;</button>
+                <button id="year-next" class="btn-small" type="button" aria-label="Next year">&gt;&gt;</button>
+            </div>
+            <button id="calendar-today" class="btn-small hidden" type="button">Today</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+            <span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div id="calendar-days" class="calendar-days" aria-label="Activity calendar"></div>
+        <div class="calendar-legend">
+            <span><i class="legend-dot workout-dot"></i>Workout</span>
+            <span><i class="legend-dot food-dot"></i>Food log</span>
+        </div>
+    </section>
+
+    <section class="card selected-day-card">
+        <div class="selected-day-heading">
+            <div>
+                <p class="eyebrow">DAILY DETAILS</p>
+                <h2 id="selected-date-label"></h2>
+            </div>
+            <div class="selected-day-actions">
+                <a class="button-link btn-small" href="{{ url_for('workout_page') }}">+ Workout</a>
+                <a id="selected-day-meal-link" class="button-link btn-small" href="{{ url_for('meal_page') }}">+ Food</a>
+            </div>
+        </div>
+        <div class="grid detail-grid">
+            <div>
+                <h3>Workout sessions</h3>
+                <ul id="calendar-sessions" class="summary-list"></ul>
+            </div>
+            <div>
+                <h3>Food log</h3>
+                <p id="calendar-food-summary" class="row-sub"></p>
+                <ul id="calendar-foods" class="summary-list"></ul>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ url_for('static', filename='calendar.js') }}"></script>
+{% endblock %}

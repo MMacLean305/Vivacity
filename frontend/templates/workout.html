@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+
+{% block title %}New workout | Vivacity{% endblock %}
+
+{% block content %}
+    <section class="page-heading">
+        <p class="eyebrow">TRAINING</p>
+        <h1>New workout</h1>
+        <p class="row-sub">Start a session, then add exercises as you train.</p>
+    </section>
+
+    <section class="card create-card workout-card">
+        <div id="session-start">
+            <p id="session-start-error" class="error" role="alert"></p>
+            <button id="start-session-btn" class="btn-primary" type="button">Start session</button>
+        </div>
+        <div id="active-session" class="hidden">
+            <div class="active-session-banner">
+                <div>
+                    <strong>Session in progress</strong>
+                    <p id="active-session-date" class="row-sub"></p>
+                </div>
+                <button id="finish-session-btn" class="btn-small" type="button">Finish</button>
+            </div>
+            <h2>Add exercise</h2>
+            <label for="exercise-search">Search exercises</label>
+            <input id="exercise-search" type="search" placeholder="e.g. bench press" autocomplete="off">
+            <ul id="exercise-results" class="search-results"></ul>
+            <div class="form-row">
+                <label>Sets<input id="exercise-sets" type="number" min="1" step="1" placeholder="3"></label>
+                <label>Reps<input id="exercise-reps" type="number" min="1" step="1" placeholder="10"></label>
+                <label>Weight (lb)<input id="exercise-weight" type="number" min="0" step="0.5" placeholder="135"></label>
+            </div>
+            <p id="exercise-error" class="error" role="alert"></p>
+            <button id="exercise-save" class="btn-primary" type="button">Add exercise</button>
+            <h2 class="subsection-title">Exercises in this session</h2>
+            <ul id="session-exercises" class="summary-list"></ul>
+        </div>
+    </section>
+{% endblock %}
+
+{% block page_scripts %}
+    <script defer src="{{ url_for('static', filename='workout.js') }}"></script>
+{% endblock %}
