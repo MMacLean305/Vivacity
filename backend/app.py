@@ -66,6 +66,12 @@ def handle_http_error(error):
 FIREBASE_API_KEY = os.getenv('FIREBASE_API_KEY')
 USDA_API_KEY = os.getenv('USDA_API_KEY')
 USDA_BASE = "https://api.nal.usda.gov/fdc/v1"
+SETTINGS_SECTIONS = {
+    "profile": "Profile",
+    "account": "Account",
+    "appearance": "Appearance",
+    "data": "Data",
+}
 #LANDING PAGE#
 @app.route('/')
 def landing():
@@ -91,7 +97,21 @@ def meal_page():
 
 @app.route('/settings')
 def settings_page():
-    return render_app_page("settings.html", "settings")
+    return render_app_page(
+        "settings.html",
+        "settings",
+        active_section="profile",
+        section_title=SETTINGS_SECTIONS["profile"],
+    )
+
+@app.route('/settings/<any(profile,account,appearance,data):section>')
+def settings_section(section):
+    return render_app_page(
+        "settings.html",
+        "settings",
+        active_section=section,
+        section_title=SETTINGS_SECTIONS[section],
+    )
 
 @app.route('/create')
 def create_page():
@@ -101,10 +121,10 @@ def create_page():
         return redirect(url_for("meal_page", date=request.args["date"]))
     return redirect(url_for("workout_page"))
 
-def render_app_page(template, active_page):
+def render_app_page(template, active_page, **context):
     if get_current_user() is None:
         return redirect('/login')
-    return render_template(template, active_page=active_page)
+    return render_template(template, active_page=active_page, **context)
 
 @app.route('/api/auth/register', methods=['POST'])
 @app.route('/register', methods=['POST'])
