@@ -3,19 +3,6 @@ let currentSessionId = sessionStorage.getItem(activeSessionKey)
 let selectedExercise = null
 let exerciseSearchTimer = null
 
-function csrfHeaders(json = false) {
-    const headers = {'X-CSRFToken': window.csrfToken}
-    if (json) headers['Content-Type'] = 'application/json'
-    return headers
-}
-
-function showEmptyMessage(list, message) {
-    const item = document.createElement('li')
-    item.className = 'empty'
-    item.textContent = message
-    list.appendChild(item)
-}
-
 function setSessionActive(active) {
     document.getElementById('session-start').classList.toggle('hidden', active)
     document.getElementById('active-session').classList.toggle('hidden', !active)
@@ -48,7 +35,7 @@ async function loadActiveSession() {
     const list = document.getElementById('session-exercises')
     list.replaceChildren()
     if (session.exercises.length === 0) {
-        showEmptyMessage(list, 'Add your first exercise to this session.')
+        window.Vivacity.showEmptyMessage(list, 'Add your first exercise to this session.')
     }
     for (const exercise of session.exercises) {
         const item = document.createElement('li')
@@ -63,7 +50,7 @@ document.getElementById('start-session-btn').addEventListener('click', async () 
     button.disabled = true
     const response = await fetch('/api/sessions', {
         method: 'POST',
-        headers: csrfHeaders()
+        headers: window.Vivacity.csrfHeaders()
     })
     button.disabled = false
     if (!response.ok) {
@@ -95,14 +82,14 @@ document.getElementById('exercise-search').addEventListener('input', event => {
     exerciseSearchTimer = setTimeout(async () => {
         const response = await fetch(`/api/exercises?search=${encodeURIComponent(query)}`)
         if (!response.ok) {
-            showEmptyMessage(results, 'Exercise search failed.')
+            window.Vivacity.showEmptyMessage(results, 'Exercise search failed.')
             return
         }
 
         const exercises = await response.json()
         if (event.target.value.trim() !== query) return
         if (exercises.length === 0) {
-            showEmptyMessage(results, 'No exercises found.')
+            window.Vivacity.showEmptyMessage(results, 'No exercises found.')
             return
         }
 
@@ -134,7 +121,7 @@ document.getElementById('exercise-save').addEventListener('click', async () => {
 
     const response = await fetch('/api/exercise-logs', {
         method: 'POST',
-        headers: csrfHeaders(true),
+        headers: window.Vivacity.csrfHeaders(true),
         body: JSON.stringify({
             session_id: Number(currentSessionId),
             exercise_id: selectedExercise.id,

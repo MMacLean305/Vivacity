@@ -58,7 +58,7 @@ def test_dashboard_redirects_anonymous_user(client):
 
 
 def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client, app, models):
-    for path in ("/calendar", "/workout", "/meal", "/create"):
+    for path in ("/calendar", "/workout", "/meal", "/settings", "/create"):
         response = client.get(path)
         assert response.status_code == 302
         assert response.headers["Location"].endswith("/login")
@@ -71,6 +71,7 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         ("/calendar", b"Calendar"),
         ("/workout", b"New workout"),
         ("/meal", b"Log a meal"),
+        ("/settings", b"Settings"),
     ):
         response = client.get(path)
         assert response.status_code == 200
@@ -225,10 +226,26 @@ def test_workout_session_crud(client, app, models):
     assert created.status_code == 201
     session_id = created.get_json()["id"]
 
+    with app.app_context():
+        exercise = models["Exercise"](name="Squat")
+        db.session.add(exercise)
+        db.session.flush()
+        db.session.add(
+            models["ExerciseLog"](
+                session_id=session_id,
+                exercise_id=exercise.id,
+                sets=3,
+                reps=10,
+                weight=100,
+            )
+        )
+        db.session.commit()
+
     sessions = client.get("/api/sessions")
     assert sessions.status_code == 200
     assert len(sessions.get_json()) == 1
     assert sessions.get_json()[0]["id"] == session_id
+    assert sessions.get_json()[0]["exercise_count"] == 1
 
     with app.app_context():
         session_log = db.session.get(models["SessionLog"], session_id)

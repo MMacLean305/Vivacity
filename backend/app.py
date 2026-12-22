@@ -89,6 +89,10 @@ def workout_page():
 def meal_page():
     return render_app_page("meal.html", "meal")
 
+@app.route('/settings')
+def settings_page():
+    return render_app_page("settings.html", "settings")
+
 @app.route('/create')
 def create_page():
     if get_current_user() is None:
@@ -205,9 +209,16 @@ def get_sessions():
     if user is None:
         return {"error": "Authentication error"}, 401
     sessions = SessionLog.query.filter_by(user_id = user.id).order_by(SessionLog.date.desc()).all()
+    exercise_counts = dict(
+        db.session.query(ExerciseLog.session_id, db.func.count(ExerciseLog.id))
+        .join(SessionLog, ExerciseLog.session_id == SessionLog.id)
+        .filter(SessionLog.user_id == user.id)
+        .group_by(ExerciseLog.session_id)
+        .all()
+    )
     result = []
     for s in sessions:
-        count = ExerciseLog.query.filter_by(session_id = s.id).count()
+        count = exercise_counts.get(s.id, 0)
         result.append({"id" : s.id, "date": s.date.isoformat(), "exercise_count": count})
 
     return result, 200
