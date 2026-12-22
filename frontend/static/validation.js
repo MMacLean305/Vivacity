@@ -5,6 +5,7 @@ const email_input = document.getElementById('email-input')
 const password_input = document.getElementById('password-input')
 const repeat_password_input = document.getElementById('repeat-password-input')
 const error_message = document.getElementById('error-message')
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault()
@@ -27,7 +28,10 @@ form.addEventListener('submit', async (e) => {
     const url = email_input ? '/register' : '/login'
     const response = await fetch(url, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
         body: JSON.stringify({
             username: username_input.value,
             email: email_input ? email_input.value : null,

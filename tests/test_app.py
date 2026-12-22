@@ -1,0 +1,319 @@
+import re
+from types import SimpleNamespace
+
+import app as app_module
+from database import db
+
+
+def csrf_headers(client):
+    response = client.get("/login")
+    match = re.search(rb'<meta name="csrf-token" content="([^"]+)"', response.data)
+    assert match is not None
+    return {"X-CSRFToken": match.group(1).decode()}
+
+
+def add_user(app, models, username="testuser", role="member", firebase_uid="firebase-1"):
+    with app.app_context():
+        user = models["User"](
+            firebase_uid=firebase_uid,
+            username=username,
+            email=f"{username}@example.com",
+            role=role,
+        )
+        db.session.add(user)
+        db.session.commit()
+        return user.id
+
+
+def login_test_user(client, firebase_uid="firebase-1"):
+    with client.session_transaction() as flask_session:
+        flask_session["user_id"] = firebase_uid
+
+
+def test_landing_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b"Vivacity" in response.data
+
+
+def test_dashboard_redirects_anonymous_user(client):
+    response = client.get("/dashboard")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/login")
+
+
+def test_register_creates_firebase_and_database_user(client, app, models, monkeypatch):
+    monkeypatch.setattr(
+        app_module.auth,
+        "create_user",
+        lambda email, password: SimpleNamespace(uid="firebase-new"),
+    )
+
+    response = client.post(
+        "/register",
+        headers=csrf_headers(client),
+        json={
+            "email": "new@example.com",
+            "username": "newuser",
+            "password": "password123",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json() == {"uid": "firebase-new"}
+
+    with app.app_context():
+        user = models["User"].query.filter_by(username="newuser").first()
+        assert user is not None
+        assert user.firebase_uid == "firebase-new"
+        assert user.role == "member"
+
+
+def test_register_rolls_back_and_reports_failure(client, monkeypatch):
+    def fail_registration(**_kwargs):
+        raise RuntimeError("Firebase unavailable")
+
+    monkeypatch.setattr(app_module.auth, "create_user", fail_registration)
+
+    response = client.post(
+        "/register",
+        headers=csrf_headers(client),
+        json={
+            "email": "failure@example.com",
+            "username": "failure",
+            "password": "password123",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"error": "Registration failed"}
+
+
+def test_login_success_stores_firebase_uid(client, app, models, monkeypatch):
+    add_user(app, models)
+
+    class LoginResponse:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"localId": "firebase-1"}
+
+    monkeypatch.setattr(app_module.requests, "post", lambda *args, **kwargs: LoginResponse())
+
+    response = client.post(
+        "/login",
+        headers=csrf_headers(client),
+        json={"username": "testuser", "password": "password123"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json() == {"message": "Login successful"}
+    with client.session_transaction() as flask_session:
+        assert flask_session["user_id"] == "firebase-1"
+
+
+def test_login_rejects_unknown_user(client):
+    response = client.post(
+        "/login",
+        headers=csrf_headers(client),
+        json={"username": "missing", "password": "password123"},
+    )
+
+    assert response.status_code == 404
+    assert response.get_json() == {"error": "Invalid username or password"}
+
+
+def test_workout_session_crud(client, app, models):
+    user_id = add_user(app, models)
+    login_test_user(client)
+
+    created = client.post("/api/sessions", headers=csrf_headers(client))
+    assert created.status_code == 201
+    session_id = created.get_json()["session_id"]
+
+    sessions = client.get("/api/sessions")
+    assert sessions.status_code == 200
+    assert len(sessions.get_json()) == 1
+    assert sessions.get_json()[0]["id"] == session_id
+
+    with app.app_context():
+        session_log = db.session.get(models["SessionLog"], session_id)
+        assert session_log.user_id == user_id
+
+    deleted = client.delete(
+        f"/api/sessions/{session_id}",
+        headers=csrf_headers(client),
+    )
+    assert deleted.status_code == 200
+    assert client.get("/api/sessions").get_json() == []
+
+
+def test_exercise_log_validates_values_and_prevents_cross_user_access(client, app, models):
+    add_user(app, models)
+    add_user(app, models, username="other", firebase_uid="firebase-2")
+    login_test_user(client)
+
+    with app.app_context():
+        exercise = models["Exercise"](
+            name="Bench Press",
+            muscle_group="Chest",
+            description="Press a barbell",
+        )
+        db.session.add(exercise)
+
+        user = models["User"].query.filter_by(firebase_uid="firebase-1").first()
+        workout = models["SessionLog"](user_id=user.id)
+        db.session.add(workout)
+        db.session.commit()
+        exercise_id = exercise.id
+        session_id = workout.id
+
+    invalid = client.post(
+        "/api/exercise-logs",
+        headers=csrf_headers(client),
+        json={
+            "session_id": session_id,
+            "exercise_id": exercise_id,
+            "sets": 0,
+            "reps": 10,
+            "weight": 135,
+        },
+    )
+    assert invalid.status_code == 400
+
+    created = client.post(
+        "/api/exercise-logs",
+        headers=csrf_headers(client),
+        json={
+            "session_id": session_id,
+            "exercise_id": exercise_id,
+            "sets": 3,
+            "reps": 10,
+            "weight": 135,
+        },
+    )
+    assert created.status_code == 201
+    log_id = created.get_json()["exerciselog_id"]
+
+    updated = client.patch(
+        f"/api/exercise-logs/{log_id}",
+        headers=csrf_headers(client),
+        json={"sets": 4, "reps": 8, "weight": 145},
+    )
+    assert updated.status_code == 200
+
+    with client.session_transaction() as flask_session:
+        flask_session["user_id"] = "firebase-2"
+
+    forbidden = client.get(f"/api/exercise-logs/{log_id}")
+    assert forbidden.status_code == 404
+
+
+def test_food_log_search_create_edit_and_delete(client, app, models, monkeypatch):
+    add_user(app, models)
+    login_test_user(client)
+
+    class SearchResponse:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {
+                "foods": [
+                    {
+                        "fdcId": 123,
+                        "description": "Chicken Breast",
+                        "foodNutrients": [
+                            {"nutrientNumber": "208", "value": 165}
+                        ],
+                    }
+                ]
+            }
+
+    monkeypatch.setattr(app_module.requests, "get", lambda *args, **kwargs: SearchResponse())
+
+    search = client.get("/api/foods?search=chicken")
+    assert search.status_code == 200
+    assert search.get_json()[0]["fdc_id"] == 123
+
+    class FoodResponse:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {
+                "description": "Chicken Breast",
+                "foodNutrients": [
+                    {"nutrient": {"number": "208"}, "amount": 165},
+                    {"nutrient": {"number": "204"}, "amount": 3.6},
+                    {"nutrient": {"number": "203"}, "amount": 31},
+                    {"nutrient": {"number": "205"}, "amount": 0},
+                ],
+            }
+
+    monkeypatch.setattr(app_module.requests, "get", lambda *args, **kwargs: FoodResponse())
+
+    created = client.post(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"fdc_id": 123, "servings": 1, "date": "2026-12-21"},
+    )
+    assert created.status_code == 201
+    log_id = created.get_json()["id"]
+
+    updated = client.patch(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id, "servings": 2},
+    )
+    assert updated.status_code == 200
+    assert updated.get_json()["servings"] == 2
+
+    deleted = client.delete(
+        "/api/food-logs",
+        headers=csrf_headers(client),
+        json={"id": log_id},
+    )
+    assert deleted.status_code == 200
+    assert client.get("/api/food-logs?date=2026-12-21").get_json() == []
+
+
+def test_admin_can_delete_user_but_member_cannot(client, app, models):
+    admin_id = add_user(app, models, username="admin", role="admin", firebase_uid="firebase-admin")
+    member_id = add_user(app, models, username="member", role="member", firebase_uid="firebase-member")
+    login_test_user(client, "firebase-member")
+
+    denied = client.delete(
+        "/api/admin/delete",
+        headers=csrf_headers(client),
+        json={"id": admin_id},
+    )
+    assert denied.status_code == 403
+
+    login_test_user(client, "firebase-admin")
+    deleted = client.delete(
+        "/api/admin/delete",
+        headers=csrf_headers(client),
+        json={"id": member_id},
+    )
+    assert deleted.status_code == 200
+
+    with app.app_context():
+        assert db.session.get(models["User"], member_id) is None
+
+
+def test_state_changing_request_requires_valid_csrf_token(client):
+    missing_token = client.post("/register", json={})
+    assert missing_token.status_code == 400
+    assert missing_token.get_json() == {"error": "CSRF validation failed"}
+
+    invalid_token = client.post(
+        "/register",
+        headers={"X-CSRFToken": "invalid"},
+        json={},
+    )
+    assert invalid_token.status_code == 400
+    assert invalid_token.get_json() == {"error": "CSRF validation failed"}

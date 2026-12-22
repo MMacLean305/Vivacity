@@ -2,6 +2,7 @@ import firebase_admin
 import math
 from firebase_admin import auth, credentials
 from flask import Flask, redirect, render_template, request, session
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from database import db
 from models import Exercise, Food, User, SessionLog, ExerciseLog, FoodLog
 import requests
@@ -24,11 +25,16 @@ app = Flask(
     )
 app.secret_key = os.getenv('FLASK_SECRET_KEY')
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///vivacity.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///vivacity.db')
+csrf = CSRFProtect(app)
 db.init_app(app)
 
 with app.app_context():
     db.create_all()
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(_error):
+    return {"error": "CSRF validation failed"}, 400
 
 FIREBASE_API_KEY = os.getenv('FIREBASE_API_KEY')
 USDA_API_KEY = os.getenv('USDA_API_KEY')
