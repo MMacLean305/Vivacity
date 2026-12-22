@@ -13,20 +13,6 @@ if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
     }
 }
 
-function toDateKey(date) {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${year}-${month}-${day}`
-}
-
-function showMessage(list, message) {
-    const item = document.createElement('li')
-    item.className = 'empty'
-    item.textContent = message
-    list.appendChild(item)
-}
-
 async function loadCalendarMonth() {
     const monthKey = `${displayedMonth.getFullYear()}-${String(displayedMonth.getMonth() + 1).padStart(2, '0')}`
     const now = new Date()
@@ -73,13 +59,13 @@ function renderCalendarDays() {
 
     for (let dayNumber = 1; dayNumber <= numberOfDays; dayNumber += 1) {
         const day = new Date(year, month, dayNumber)
-        const key = toDateKey(day)
+        const key = window.Vivacity.localDateString(day)
         const activity = monthActivity.get(key)
         const button = document.createElement('button')
         button.type = 'button'
         button.className = 'calendar-day'
-        if (toDateKey(selectedDate) === key) button.classList.add('selected')
-        if (toDateKey(new Date()) === key) button.classList.add('today')
+        if (window.Vivacity.localDateString(selectedDate) === key) button.classList.add('selected')
+        if (window.Vivacity.localDateString() === key) button.classList.add('today')
         button.setAttribute('aria-label', `${day.toLocaleDateString('en-US', {month: 'long', day: 'numeric'})}${activity ? `, ${activity.session_count} workouts, ${activity.food_count} food logs` : ''}`)
 
         const number = document.createElement('span')
@@ -119,7 +105,7 @@ function renderCalendarDays() {
 }
 
 async function loadSelectedDay() {
-    const dateKey = toDateKey(selectedDate)
+    const dateKey = window.Vivacity.localDateString(selectedDate)
     document.getElementById('selected-day-meal-link').href = `/meal?date=${dateKey}`
     document.getElementById('selected-date-label').textContent = selectedDate.toLocaleDateString('en-US', {
         weekday: 'long',
@@ -135,7 +121,7 @@ async function loadSelectedDay() {
 
     const sessionsForDay = monthSessions.filter(session => session.date.slice(0, 10) === dateKey)
     if (sessionsForDay.length === 0) {
-        showMessage(sessionsList, 'No workouts logged on this day.')
+        window.Vivacity.showEmptyMessage(sessionsList, 'No workouts logged on this day.')
     }
 
     for (const session of sessionsForDay) {
@@ -164,7 +150,7 @@ async function loadSelectedDay() {
         foodsList.appendChild(item)
     }
     document.getElementById('calendar-food-summary').textContent = `${Math.round(calories)} calories logged`
-    if (foods.length === 0) showMessage(foodsList, 'No food logged on this day.')
+    if (foods.length === 0) window.Vivacity.showEmptyMessage(foodsList, 'No food logged on this day.')
 }
 
 document.getElementById('month-prev').addEventListener('click', async () => {

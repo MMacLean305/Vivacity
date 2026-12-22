@@ -34,6 +34,7 @@
         {% block content %}{% endblock %}
     </main>
 
+    <script defer src="{{ url_for('static', filename='common.js') }}"></script>
     <script defer src="{{ url_for('static', filename='app.js') }}"></script>
     {% block page_scripts %}{% endblock %}
 </body>

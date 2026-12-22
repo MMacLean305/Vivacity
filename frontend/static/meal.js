@@ -1,29 +1,8 @@
 let selectedFood = null
 let foodSearchTimer = null
 
-function csrfHeaders() {
-    return {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': window.csrfToken
-    }
-}
-
-function localToday() {
-    const today = new Date()
-    const month = String(today.getMonth() + 1).padStart(2, '0')
-    const day = String(today.getDate()).padStart(2, '0')
-    return `${today.getFullYear()}-${month}-${day}`
-}
-
-function showEmptyMessage(list, message) {
-    const item = document.createElement('li')
-    item.className = 'empty'
-    item.textContent = message
-    list.appendChild(item)
-}
-
 const foodDate = document.getElementById('food-date')
-foodDate.value = new URLSearchParams(window.location.search).get('date') || localToday()
+foodDate.value = new URLSearchParams(window.location.search).get('date') || window.Vivacity.localDateString()
 
 document.getElementById('food-search').addEventListener('input', event => {
     selectedFood = null
@@ -36,14 +15,14 @@ document.getElementById('food-search').addEventListener('input', event => {
     foodSearchTimer = setTimeout(async () => {
         const response = await fetch(`/api/foods?search=${encodeURIComponent(query)}`)
         if (!response.ok) {
-            showEmptyMessage(results, 'Food search failed.')
+            window.Vivacity.showEmptyMessage(results, 'Food search failed.')
             return
         }
 
         const foods = await response.json()
         if (event.target.value.trim() !== query) return
         if (foods.length === 0) {
-            showEmptyMessage(results, 'No foods found.')
+            window.Vivacity.showEmptyMessage(results, 'No foods found.')
             return
         }
 
@@ -72,7 +51,7 @@ document.getElementById('food-save').addEventListener('click', async () => {
     const date = foodDate.value
     const response = await fetch('/api/food-logs', {
         method: 'POST',
-        headers: csrfHeaders(),
+        headers: window.Vivacity.csrfHeaders(true),
         body: JSON.stringify({
             fdc_id: selectedFood.fdc_id,
             servings: Number(document.getElementById('food-servings').value),

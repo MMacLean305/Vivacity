@@ -1,19 +1,7 @@
-window.csrfToken = document.querySelector('meta[name="csrf-token"]').content
-
-fetch('/api/me')
-    .then(async response => {
-        if (!response.ok) throw new Error('Could not load your account.')
-        return response.json()
-    })
-    .then(user => {
-        const welcomeName = document.getElementById('welcome-name')
-        if (welcomeName) welcomeName.textContent = `${user.username}!`
-    })
-
 document.getElementById('logout-btn').addEventListener('click', async () => {
     const response = await fetch('/api/auth/logout', {
         method: 'POST',
-        headers: {'X-CSRFToken': window.csrfToken}
+        headers: window.Vivacity.csrfHeaders()
     })
     if (response.ok) window.location.href = '/login'
 })
