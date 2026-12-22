@@ -26,6 +26,24 @@
     --auth-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
 }
 
+:root[data-contrast="high"] {
+    --border: #71847f;
+    --border-strong: #405650;
+    --text-muted: #354a45;
+    --primary: #075c50;
+    --primary-hover: #06483f;
+    --primary-soft: #c4e7e0;
+}
+
+:root[data-theme="dark"][data-contrast="high"] {
+    --border: #829995;
+    --border-strong: #b6c8c4;
+    --text-muted: #d1e2df;
+    --primary: #8be1d2;
+    --primary-hover: #a4eee0;
+    --primary-soft: #24413e;
+}
+
 :root[data-theme="dark"] .icon-button,
 :root[data-theme="dark"] button:not(.btn-primary),
 :root[data-theme="dark"] input {

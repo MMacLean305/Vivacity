@@ -7,6 +7,7 @@ SETTINGS_SECTIONS = {
     "profile": "Profile",
     "account": "Account",
     "appearance": "Appearance",
+    "preferences": "Preferences",
     "data": "Data",
 }
 
@@ -41,8 +42,8 @@ def settings_page():
     return render_app_page(
         "settings.html",
         "settings",
-        active_section="profile",
-        section_title=SETTINGS_SECTIONS["profile"],
+        active_section="preferences",
+        section_title=SETTINGS_SECTIONS["preferences"],
     )
 
 
@@ -71,7 +72,7 @@ def register_routes(app):
     app.add_url_rule("/meal", endpoint="meal_page", view_func=meal_page)
     app.add_url_rule("/settings", endpoint="settings_page", view_func=settings_page)
     app.add_url_rule(
-        "/settings/<any(profile,account,appearance,data):section>",
+        "/settings/<any(profile,account,appearance,preferences,data):section>",
         endpoint="settings_section",
         view_func=settings_section,
     )

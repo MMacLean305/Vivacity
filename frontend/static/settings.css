@@ -73,6 +73,65 @@
     border-top: 1px solid var(--border);
 }
 
+.settings-description {
+    margin: 0 0 20px;
+    color: var(--text-muted);
+}
+
+.settings-preference-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+}
+
+.settings-preference-field {
+    display: grid;
+    gap: 8px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.settings-preference-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+}
+
+.settings-preference-field select:focus-visible,
+.settings-reset-button:focus-visible {
+    outline: 3px solid var(--primary-soft);
+    outline-offset: 2px;
+}
+
+.settings-preference-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.settings-reset-button {
+    color: var(--error);
+}
+
+#preferences-status {
+    min-height: 1.5em;
+    margin: 0;
+    color: var(--text-muted);
+}
+
+#preferences-status[data-state="error"] {
+    color: var(--error);
+}
+
 @media (max-width: 720px) {
     .settings-layout {
         grid-template-columns: 1fr;
@@ -80,7 +139,7 @@
     }
 
     .settings-sidebar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .settings-nav-item {
@@ -92,6 +151,10 @@
     .settings-content {
         min-height: 320px;
         padding: 22px;
+    }
+
+    .settings-preference-grid {
+        grid-template-columns: 1fr;
     }
 }
 

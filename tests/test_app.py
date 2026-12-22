@@ -153,6 +153,7 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         ("/settings/profile", b'id="settings-section-title">Profile</h2>'),
         ("/settings/account", b'id="settings-section-title">Account</h2>'),
         ("/settings/appearance", b'id="settings-section-title">Appearance</h2>'),
+        ("/settings/preferences", b'id="settings-section-title">Preferences</h2>'),
         ("/settings/data", b'id="settings-section-title">Data</h2>'),
     ):
         response = client.get(path)
@@ -162,10 +163,24 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         assert b">Workout</a>" in response.data
         assert b">Meal</a>" in response.data
 
+    appearance = client.get("/settings/appearance")
+    assert b'id="preference-theme"' in appearance.data
+    assert b'id="preference-contrast"' in appearance.data
+    assert b'id="preference-weight-unit"' not in appearance.data
+    assert b"settings.js" in appearance.data
+
     settings = client.get("/settings")
-    for section in (b"Profile", b"Account", b"Appearance", b"Data"):
+    for section in (b"Profile", b"Account", b"Appearance", b"Preferences", b"Data"):
         assert section in settings.data
-    assert b"settings-empty-panel" in settings.data
+    assert b'id="settings-preferences"' in settings.data
+    for preference in (
+        b'id="preference-weight-unit"',
+        b'id="preference-distance-unit"',
+        b'id="preference-energy-unit"',
+        b'id="preference-time-format"',
+    ):
+        assert preference in settings.data
+    assert b"settings-empty-panel" not in settings.data
     assert b"Account details" not in settings.data
     assert client.get("/settings/unknown").status_code == 404
 
