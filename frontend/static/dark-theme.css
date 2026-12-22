@@ -1,0 +1,142 @@
+/* Load after the page stylesheets and set data-theme="dark" on <html> to enable. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #111b1d;
+    --card: #192628;
+    --card-hover: #223537;
+    --border: #2e4244;
+    --border-strong: #486061;
+    --text: #e7f0ef;
+    --text-muted: #a0b2b1;
+    --primary: #62c0b4;
+    --primary-hover: #7bd0c4;
+    --primary-soft: #24413e;
+    --error: #ff9188;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+
+    --auth-bg: #111b1d;
+    --auth-panel: #192628;
+    --auth-text: #e7f0ef;
+    --auth-muted: #a0b2b1;
+    --auth-border: #486061;
+    --auth-primary: #28756f;
+    --auth-primary-hover: #205f5b;
+    --auth-primary-soft: #24413e;
+    --auth-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] button:not(.btn-primary),
+:root[data-theme="dark"] input {
+    background: var(--card);
+}
+
+:root[data-theme="dark"] .icon-button,
+:root[data-theme="dark"] button,
+:root[data-theme="dark"] input {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .btn-primary {
+    color: #102120;
+}
+
+:root[data-theme="dark"] .delete-btn {
+    border-color: #704442;
+}
+
+:root[data-theme="dark"] .modal {
+    background: rgba(0, 0, 0, 0.68);
+}
+
+:root[data-theme="dark"] .create-card input[type="date"] {
+    color-scheme: dark;
+}
+
+:root[data-theme="dark"] .settings-nav-item {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+:root[data-theme="dark"] .settings-nav-item:hover {
+    border-color: var(--border);
+    background: var(--card-hover);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .settings-nav-item[aria-current="page"] {
+    border-color: transparent;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+:root[data-theme="dark"] body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .nav,
+:root[data-theme="dark"] .wrapper {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .nav {
+    background: var(--card);
+}
+
+:root[data-theme="dark"] .nav-link,
+:root[data-theme="dark"] .logo,
+:root[data-theme="dark"] .wrapper a {
+    color: var(--primary);
+}
+
+:root[data-theme="dark"] .cta {
+    background: var(--primary);
+    color: #102120;
+}
+
+:root[data-theme="dark"] .cta:hover {
+    background: var(--primary-hover);
+}
+
+:root[data-theme="dark"] .feature {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+}
+
+:root[data-theme="dark"] .feature i {
+    color: var(--primary);
+}
+
+:root[data-theme="dark"] .wrapper {
+    background: var(--auth-panel);
+    color: var(--auth-text);
+    box-shadow: var(--auth-shadow);
+}
+
+:root[data-theme="dark"] .wrapper input:not([type="checkbox"]) {
+    background: var(--auth-panel);
+    border-color: var(--auth-border);
+    color: var(--auth-text);
+}
+
+:root[data-theme="dark"] .wrapper input::placeholder {
+    color: var(--auth-muted);
+}
+
+:root[data-theme="dark"] .wrapper input:not([type="checkbox"]):focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--auth-primary-soft);
+}
+
+:root[data-theme="dark"] .wrapper button {
+    background: var(--auth-primary);
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .wrapper button:hover {
+    background: var(--auth-primary-hover);
+}

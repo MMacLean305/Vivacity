@@ -58,7 +58,17 @@ def test_dashboard_redirects_anonymous_user(client):
 
 
 def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client, app, models):
-    for path in ("/calendar", "/workout", "/meal", "/settings", "/create"):
+    for path in (
+        "/calendar",
+        "/workout",
+        "/meal",
+        "/settings",
+        "/settings/profile",
+        "/settings/account",
+        "/settings/appearance",
+        "/settings/data",
+        "/create",
+    ):
         response = client.get(path)
         assert response.status_code == 302
         assert response.headers["Location"].endswith("/login")
@@ -72,11 +82,24 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         ("/workout", b"New workout"),
         ("/meal", b"Log a meal"),
         ("/settings", b"Settings"),
+        ("/settings/profile", b'id="settings-section-title">Profile</h2>'),
+        ("/settings/account", b'id="settings-section-title">Account</h2>'),
+        ("/settings/appearance", b'id="settings-section-title">Appearance</h2>'),
+        ("/settings/data", b'id="settings-section-title">Data</h2>'),
     ):
         response = client.get(path)
         assert response.status_code == 200
         assert heading in response.data
         assert b"Main navigation" in response.data
+        assert b">Workout</a>" in response.data
+        assert b">Meal</a>" in response.data
+
+    settings = client.get("/settings")
+    for section in (b"Profile", b"Account", b"Appearance", b"Data"):
+        assert section in settings.data
+    assert b"settings-empty-panel" in settings.data
+    assert b"Account details" not in settings.data
+    assert client.get("/settings/unknown").status_code == 404
 
     legacy_create = client.get("/create")
     assert legacy_create.status_code == 302

@@ -2,24 +2,41 @@
 
 {% block title %}Settings | Vivacity{% endblock %}
 
+{% block page_styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='settings.css') }}">
+{% endblock %}
+
 {% block content %}
-    <section class="page-heading">
-        <p class="eyebrow">ACCOUNT</p>
-        <h1>Settings</h1>
-        <p class="row-sub">Manage your Vivacity account preferences.</p>
-    </section>
+    <section class="settings-page">
+        <header class="settings-page-heading">
+            <p class="eyebrow">PERSONALIZE</p>
+            <h1>Settings</h1>
+        </header>
 
-    <section class="summary-grid">
-        <article class="card">
-            <p class="eyebrow">PROFILE</p>
-            <h2>Account details</h2>
-            <p class="row-sub">Profile editing and account preferences will be available here.</p>
-        </article>
+        <div class="settings-layout">
+            <nav class="settings-sidebar card" aria-label="Settings sections">
+                <a class="settings-nav-item" href="{{ url_for('settings_section', section='profile') }}" {% if active_section == "profile" %}aria-current="page"{% endif %}>
+                    <i class="bx bx-user" aria-hidden="true"></i>
+                    <span>Profile</span>
+                </a>
+                <a class="settings-nav-item" href="{{ url_for('settings_section', section='account') }}" {% if active_section == "account" %}aria-current="page"{% endif %}>
+                    <i class="bx bx-shield" aria-hidden="true"></i>
+                    <span>Account</span>
+                </a>
+                <a class="settings-nav-item" href="{{ url_for('settings_section', section='appearance') }}" {% if active_section == "appearance" %}aria-current="page"{% endif %}>
+                    <i class="bx bx-palette" aria-hidden="true"></i>
+                    <span>Appearance</span>
+                </a>
+                <a class="settings-nav-item" href="{{ url_for('settings_section', section='data') }}" {% if active_section == "data" %}aria-current="page"{% endif %}>
+                    <i class="bx bx-data" aria-hidden="true"></i>
+                    <span>Data</span>
+                </a>
+            </nav>
 
-        <article class="card">
-            <p class="eyebrow">PREFERENCES</p>
-            <h2>App preferences</h2>
-            <p class="row-sub">Theme, notification, and fitness preference settings will be available here.</p>
-        </article>
+            <section class="settings-content card" aria-live="polite">
+                <h2 id="settings-section-title">{{ section_title }}</h2>
+                <div class="settings-empty-panel" aria-hidden="true"></div>
+            </section>
+        </div>
     </section>
 {% endblock %}
