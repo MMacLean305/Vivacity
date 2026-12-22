@@ -36,7 +36,7 @@ def test_landing_page(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Vivacity" in response.data
+    assert b"VIVACITY" in response.data
 
 
 def test_preferences_api_reads_updates_validates_and_resets(client, app, models):
