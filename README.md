@@ -144,6 +144,17 @@ python admin.py <username>
 
 Only authenticated users with the `admin` role can use the delete-user endpoint.
 
+## Automated Tests
+
+Install the development dependencies and run the test suite from the repository root:
+
+```bash
+python -m pip install -r backend/requirements-dev.txt
+pytest
+```
+
+The tests use an isolated in-memory SQLite database and mock Firebase authentication and external HTTP requests.
+
 ## Team
 
 - Matthew MacLean - Backend Developer / Product Owner

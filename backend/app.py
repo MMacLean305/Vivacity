@@ -24,7 +24,7 @@ app = Flask(
     )
 app.secret_key = os.getenv('FLASK_SECRET_KEY')
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///vivacity.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///vivacity.db')
 db.init_app(app)
 
 with app.app_context():
