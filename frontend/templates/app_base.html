@@ -18,8 +18,8 @@
         <nav class="primary-nav" aria-label="Main navigation">
             <a href="{{ url_for('dashboard') }}" {% if active_page == "home" %}aria-current="page"{% endif %}>Home</a>
             <a href="{{ url_for('calendar_page') }}" {% if active_page == "calendar" %}aria-current="page"{% endif %}>Calendar</a>
-            <a href="{{ url_for('workout_page') }}" {% if active_page == "workout" %}aria-current="page"{% endif %}>New workout</a>
-            <a href="{{ url_for('meal_page') }}" {% if active_page == "meal" %}aria-current="page"{% endif %}>New meal</a>
+            <a href="{{ url_for('workout_page') }}" {% if active_page == "workout" %}aria-current="page"{% endif %}>Workout</a>
+            <a href="{{ url_for('meal_page') }}" {% if active_page == "meal" %}aria-current="page"{% endif %}>Meal</a>
         </nav>
         <div class="account-actions">
             <a class="icon-button" href="{{ url_for('settings_page') }}" {% if active_page == "settings" %}aria-current="page"{% endif %} aria-label="Settings" title="Settings">

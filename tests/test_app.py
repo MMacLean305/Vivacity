@@ -91,6 +91,8 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         assert response.status_code == 200
         assert heading in response.data
         assert b"Main navigation" in response.data
+        assert b">Workout</a>" in response.data
+        assert b">Meal</a>" in response.data
 
     settings = client.get("/settings")
     for section in (b"Profile", b"Account", b"Appearance", b"Data"):
