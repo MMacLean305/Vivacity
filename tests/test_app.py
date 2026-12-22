@@ -39,6 +39,74 @@ def test_landing_page(client):
     assert b"Vivacity" in response.data
 
 
+def test_preferences_api_reads_updates_validates_and_resets(client, app, models):
+    from models import Preferences
+
+    user_id = add_user(app, models)
+    login_test_user(client)
+
+    response = client.get("/api/preferences")
+    assert response.status_code == 200
+    assert response.get_json() == {
+        "theme": "system",
+        "contrast": "normal",
+        "weight_unit": "kg",
+        "distance_unit": "mi",
+        "energy_unit": "kcal",
+        "time_format": "12h",
+    }
+
+    headers = csrf_headers(client)
+    updates = (
+        ("/api/preferences/theme", {"theme": "dark"}),
+        ("/api/preferences/contrast", {"contrast": "high"}),
+        ("/api/preferences/weight-unit", {"weight_unit": "lb"}),
+        ("/api/preferences/distance-unit", {"distance_unit": "km"}),
+        ("/api/preferences/energy-unit", {"energy_unit": "kj"}),
+        ("/api/preferences/time-format", {"time_format": "24h"}),
+    )
+    for path, payload in updates:
+        response = client.patch(path, json=payload, headers=headers)
+        assert response.status_code == 200
+
+    assert client.get("/api/preferences").get_json() == {
+        "theme": "dark",
+        "contrast": "high",
+        "weight_unit": "lb",
+        "distance_unit": "km",
+        "energy_unit": "kj",
+        "time_format": "24h",
+    }
+
+    invalid_value = client.patch(
+        "/api/preferences/theme",
+        json={"theme": "neon"},
+        headers=headers,
+    )
+    assert invalid_value.status_code == 400
+
+    invalid_body = client.patch(
+        "/api/preferences/theme",
+        json=None,
+        headers=headers,
+    )
+    assert invalid_body.status_code == 400
+    assert invalid_body.get_json() == {"error": "A JSON object is required"}
+
+    response = client.post("/api/preferences/reset", headers=headers)
+    assert response.status_code == 200
+    assert client.get("/api/preferences").get_json() == {
+        "theme": "system",
+        "contrast": "normal",
+        "weight_unit": "kg",
+        "distance_unit": "mi",
+        "energy_unit": "kcal",
+        "time_format": "12h",
+    }
+    with app.app_context():
+        assert Preferences.query.filter_by(user_id=user_id).count() == 1
+
+
 def test_firebase_credentials_relative_paths_resolve_from_project_root():
     project_root = Path(app_module.__file__).resolve().parent.parent
 

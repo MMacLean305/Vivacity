@@ -1,4 +1,4 @@
-from . import admin, auth, exercises, foods, pages, workouts
+from . import admin, auth, exercises, foods, pages, preferences, workouts
 
 
 def register_routes(app):
@@ -8,3 +8,4 @@ def register_routes(app):
     workouts.register_routes(app)
     foods.register_routes(app)
     admin.register_routes(app)
+    preferences.register_routes(app)
