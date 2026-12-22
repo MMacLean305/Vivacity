@@ -9,7 +9,9 @@ Vivacity is a web-based workout and nutrition tracker built with Flask. Users ca
 - Exercise search and workout history
 - Food search through the USDA FoodData Central API
 - Daily food logs with calories, protein, fat, and carbohydrates
-- Separate home summary, activity calendar, workout creation, and meal logging screens
+- Home summary, activity calendar, workout, meal, and settings screens
+- Settings navigation for Profile, Account, Appearance, and Data (placeholder pages; preferences are not stored yet)
+- Light theme with a prepared dark-theme stylesheet that is not currently enabled
 - Editable and deletable workout and food entries
 - SQLite persistence through Flask-SQLAlchemy
 - Admin role support
@@ -34,8 +36,8 @@ Vivacity/
 │   ├── data/exercises.csv      # Exercise seed data
 │   └── requirements.txt        # Python dependencies
 └── frontend/
-    ├── templates/              # Shared layout, home, calendar, and entry pages
-    └── static/                 # Styles and page-specific JavaScript
+    ├── templates/              # Shared layout, app pages, and settings sections
+    └── static/                 # Shared/page-specific styles and JavaScript
 ```
 
 ## Prerequisites
@@ -140,6 +142,20 @@ The application exposes endpoints for authentication, sessions, exercise logs, f
 
 API errors use a consistent `{"error": "..."}` JSON shape, including unknown API routes. Invalid input returns `400`, unauthenticated requests return `401`, forbidden actions return `403`, missing resources return `404`, and unsupported content types return `415`. Item `PATCH` and `DELETE` requests use the resource ID in the URL; successful item deletions return `204 No Content`. The previous `/login`, `/register`, and `/logout` routes, body-ID food-log routes, and `/api/admin/delete` remain available for compatibility.
 
+## Application Pages
+
+| Page | Route |
+|---|---|
+| Landing | `/` |
+| Home | `/dashboard` |
+| Calendar | `/calendar` |
+| Workout | `/workout` |
+| Meal | `/meal` |
+| Settings | `/settings` |
+| Settings sections | `/settings/profile`, `/settings/account`, `/settings/appearance`, `/settings/data` |
+
+Settings pages require authentication and currently provide empty placeholder sections. User preferences, including theme choice, are not persisted yet. The `frontend/static/dark-theme.css` stylesheet is prepared for future use but is not loaded by the current pages.
+
 ## Admin Users
 
 An existing user can be promoted to the `admin` role from the `backend` directory:
@@ -163,6 +179,6 @@ The tests use an isolated in-memory SQLite database and mock Firebase authentica
 
 ## Team
 
-- Matthew MacLean - Backend Developer / Product Owner
-- Ashwin Guda - Fullstack Developer / Scrum Master
-- Austin Taylor - Frontend Developer
+- Matthew MacLean - Backend, Fullstack
+- Ashwin Guda - Fullstack
+- Austin Taylor - Frontend
