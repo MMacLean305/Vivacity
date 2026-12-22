@@ -58,7 +58,7 @@ def test_dashboard_redirects_anonymous_user(client):
 
 
 def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client, app, models):
-    for path in ("/calendar", "/workout", "/meal", "/create"):
+    for path in ("/calendar", "/workout", "/meal", "/settings", "/create"):
         response = client.get(path)
         assert response.status_code == 302
         assert response.headers["Location"].endswith("/login")
@@ -71,6 +71,7 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         ("/calendar", b"Calendar"),
         ("/workout", b"New workout"),
         ("/meal", b"Log a meal"),
+        ("/settings", b"Settings"),
     ):
         response = client.get(path)
         assert response.status_code == 200

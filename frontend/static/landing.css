@@ -7,10 +7,8 @@
 
 body {
     min-height: 100vh;
-    color: rgb(255, 254, 254);
-    background-color: rgb(14, 80, 80);
-    background: linear-gradient(#073e79cc, rgba(7, 62, 121, .8))
-    url('foodnhealth.webp') center / cover no-repeat fixed;
+    color: #172526;
+    background: #f4f7f8;
 }
 
 .nav {
@@ -18,19 +16,18 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 16px 40px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid #dce6e5;
 }
 .logo {
     font-size: 24px;
     font-weight: 600;
-    color: rgba(14, 80, 80);
+    color: #28756f;
 }
 .nav-link {
-    color: rgb(14, 80, 80);
+    color: #28756f;
     text-decoration: none;
     font-weight: 600;
-
 }
 .nav-link:hover {
     text-decoration: underline;
@@ -47,16 +44,19 @@ body {
 }
 .hero p{
     font-size: 18px;
-    margin: 20px 0 30px
+    margin: 20px 0 30px;
 }
 .cta {
     display: inline-block;
-    background: white;
-    color: black;
+    background: #28756f;
+    color: white;
     font-weight: 600;
     padding: 14px 36px;
-    border-radius: 40px;     
+    border-radius: 40px;
     text-decoration: none;
+}
+.cta:hover {
+    background: #205f5b;
 }
 .features {
     display: grid;
@@ -67,13 +67,15 @@ body {
     padding: 0 20px 60px;
 }
 .feature { /* singular feature card*/ 
-    background:rgba(red, green, blue, .12);
-    border-radius: 20px;
+    background: #ffffff;
+    border: 1px solid #dce6e5;
+    border-radius: 16px;
     padding: 24px;
+    box-shadow: 0 10px 30px rgba(23, 37, 38, 0.07);
 }
 .feature i {
     font-size: 32px;
-
+    color: #28756f;
 }
 .feature h3 {
     margin: 12px 0 8px;

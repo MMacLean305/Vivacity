@@ -1,6 +1,9 @@
 
 :root {
-    --panel: rgb(14, 80, 80);
+    --panel: #28756f;
+    --text: #172526;
+    --muted: #657779;
+    --border: #b9caca;
 }
 
 * {
@@ -14,17 +17,20 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background: rgb(14, 80, 80)
+    color: var(--text);
+    background: #f4f7f8;
 }
 
 .wrapper {
     width: 420px;
     max-width: calc(100% - 40px); 
     margin: 40px auto;
-    background: var(--panel);
-    color: white;
-    border-radius: 20px;
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid #dce6e5;
+    border-radius: 16px;
     padding: 30px;
+    box-shadow: 0 10px 30px rgba(23, 37, 38, 0.07);
 }
 
 .wrapper h2 {
@@ -44,19 +50,20 @@ body {
 .wrapper input {
     width: 100%;
     height: 50px;
-    background: transparent;
-    border: 2px solid rgba(255, 255, 255, .2);
+    background: #ffffff;
+    border: 1px solid var(--border);
     border-radius: 40px;
     outline: none;
-    color: white;
+    color: var(--text);
     padding: 20px 45px 20px 20px;
     font-size: 16px;
 }
 .wrapper input::placeholder {
-    color: white;
+    color: var(--muted);
 }
 .wrapper input:focus {
-    border-color: rgba(255, 255, 255, .7);   
+    border-color: var(--panel);
+    box-shadow: 0 0 0 3px #dceceb;
 }
 
 .wrapper form > div i {
@@ -70,15 +77,17 @@ body {
 .wrapper button {
     width: 100%;
     height: 45px;
-    background: white;
+    background: var(--panel);
     border: none;
     outline: none;
     border-radius: 40px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, .1);
     cursor: pointer;
     font-size: 16px;
     font-weight: 600;
-    color: black;
+    color: white;
+}
+.wrapper button:hover {
+    background: #205f5b;
 }
 
 .wrapper p {
@@ -87,7 +96,7 @@ body {
     margin-top: 20px;
 }
 .wrapper p a {
-    color: white;
+    color: var(--panel);
     text-decoration: none;
     font-weight: 600;
 }
@@ -99,8 +108,8 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 16px 40px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    background: #ffffff;
+    border-bottom: 1px solid #dce6e5;
 }
 .logo {
     font-size: 24px;

@@ -8,20 +8,19 @@ body{
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: rgb(14, 80, 80);
-    background-size: cover;
-    background-position: center;
+    color: #172526;
+    background: #f4f7f8;
 }
 .nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 16px 40px;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+    background: #ffffff;
+    border-bottom: 1px solid #dce6e5;
 }
 .nav-link {
-    color: rgb(14, 80, 80);
+    color: #28756f;
     text-decoration: none;
     font-weight: 600;
 
@@ -29,10 +28,12 @@ body{
 .wrapper{
     width: 420px;
     margin: auto;
-    background: rgb(14, 80, 80);
-    color: white;
-    border-radius: 20px;
-    padding: 30px 30px
+    background: #ffffff;
+    color: #172526;
+    border: 1px solid #dce6e5;
+    border-radius: 16px;
+    padding: 30px 30px;
+    box-shadow: 0 10px 30px rgba(23, 37, 38, 0.07);
 }
 
 .wrapper h1{
@@ -52,16 +53,20 @@ body{
 .input-box input{
     width: 100%;
     height: 100%;
-    background: transparent;
+    background: #ffffff;
     border: none;
     outline: none;
-    border: 2px solid rgba(255, 255, 255, .2);
+    border: 1px solid #b9caca;
     border-radius: 40px;
-    color: white;
+    color: #172526;
     padding: 20px 45px 20px 20px;
 }
 .input-box input::placeholder{
-    color: white;
+    color: #657779;
+}
+.input-box input:focus {
+    border-color: #28756f;
+    box-shadow: 0 0 0 3px #dceceb;
 }
 .input-box i{
     position: absolute;
@@ -77,11 +82,11 @@ body{
     margin: -15px 0 15px;
 }
 .remember-forgot label input{
-    accent-color: white;
+    accent-color: #28756f;
     margin-right: 3px;
 }
 .remember-forgot a{
-    color: white;
+    color: #28756f;
     text-decoration: none;
 }
 .remember-forgot a:hover{
@@ -90,15 +95,17 @@ body{
 .wrapper .button{
     width: 100%;
     height: 45px;
-    background: white;
+    background: #28756f;
     border: none;
     outline: none;
     border-radius: 40px;
-    box-shadow: 0 0 10px rgba(red, green, blue, .1);
     cursor: pointer;
     font-size: 16px;
-    color: black;
+    color: white;
     font-weight: 600;
+}
+.wrapper .button:hover {
+    background: #205f5b;
 }
 .wrapper .register-link{
     font-size: 14.5px;
@@ -106,7 +113,7 @@ body{
     margin-top: 20px;
 }
 .register-link p a{
-    color: white;
+    color: #28756f;
     text-decoration: none;
     font-weight: 600;
 

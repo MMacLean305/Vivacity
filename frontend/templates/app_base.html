@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
 </head>
 <body>
@@ -20,8 +21,12 @@
             <a href="{{ url_for('meal_page') }}" {% if active_page == "meal" %}aria-current="page"{% endif %}>New meal</a>
         </nav>
         <div class="account-actions">
-            <span id="username" class="row-sub"></span>
-            <button id="logout-btn" class="btn-small" type="button">Log out</button>
+            <a class="icon-button" href="{{ url_for('settings_page') }}" {% if active_page == "settings" %}aria-current="page"{% endif %} aria-label="Settings" title="Settings">
+                <i class="bx bx-cog" aria-hidden="true"></i>
+            </a>
+            <button id="logout-btn" class="icon-button" type="button" aria-label="Log out" title="Log out">
+                <i class="bx bx-log-out" aria-hidden="true"></i>
+            </button>
         </div>
     </header>
 

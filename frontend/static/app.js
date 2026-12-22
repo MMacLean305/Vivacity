@@ -6,12 +6,8 @@ fetch('/api/me')
         return response.json()
     })
     .then(user => {
-        document.getElementById('username').textContent = user.username
         const welcomeName = document.getElementById('welcome-name')
         if (welcomeName) welcomeName.textContent = `${user.username}!`
-    })
-    .catch(() => {
-        document.getElementById('username').textContent = 'Account unavailable'
     })
 
 document.getElementById('logout-btn').addEventListener('click', async () => {

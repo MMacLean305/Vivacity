@@ -89,6 +89,10 @@ def workout_page():
 def meal_page():
     return render_app_page("meal.html", "meal")
 
+@app.route('/settings')
+def settings_page():
+    return render_app_page("settings.html", "settings")
+
 @app.route('/create')
 def create_page():
     if get_current_user() is None:
