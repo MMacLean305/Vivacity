@@ -1,5 +1,6 @@
 from flask import redirect, render_template, request, url_for
 
+from models import Preferences
 from services.users import get_current_user
 
 
@@ -7,14 +8,23 @@ SETTINGS_SECTIONS = {
     "profile": "Profile",
     "account": "Account",
     "appearance": "Appearance",
+    "preferences": "Preferences",
     "data": "Data",
 }
 
 
 def render_app_page(template, active_page, **context):
-    if get_current_user() is None:
+    user = get_current_user()
+    if user is None:
         return redirect("/login")
-    return render_template(template, active_page=active_page, **context)
+    preferences = Preferences.query.filter_by(user_id=user.id).first()
+    return render_template(
+        template,
+        active_page=active_page,
+        theme=preferences.theme if preferences else "system",
+        contrast=preferences.contrast if preferences else "normal",
+        **context,
+    )
 
 
 def landing():
@@ -41,8 +51,8 @@ def settings_page():
     return render_app_page(
         "settings.html",
         "settings",
-        active_section="profile",
-        section_title=SETTINGS_SECTIONS["profile"],
+        active_section="preferences",
+        section_title=SETTINGS_SECTIONS["preferences"],
     )
 
 
@@ -71,7 +81,7 @@ def register_routes(app):
     app.add_url_rule("/meal", endpoint="meal_page", view_func=meal_page)
     app.add_url_rule("/settings", endpoint="settings_page", view_func=settings_page)
     app.add_url_rule(
-        "/settings/<any(profile,account,appearance,data):section>",
+        "/settings/<any(profile,account,appearance,preferences,data):section>",
         endpoint="settings_section",
         view_func=settings_section,
     )

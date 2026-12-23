@@ -27,6 +27,10 @@
                     <i class="bx bx-palette" aria-hidden="true"></i>
                     <span>Appearance</span>
                 </a>
+                <a class="settings-nav-item" href="{{ url_for('settings_section', section='preferences') }}" {% if active_section == "preferences" %}aria-current="page"{% endif %}>
+                    <i class="bx bx-slider-alt" aria-hidden="true"></i>
+                    <span>Preferences</span>
+                </a>
                 <a class="settings-nav-item" href="{{ url_for('settings_section', section='data') }}" {% if active_section == "data" %}aria-current="page"{% endif %}>
                     <i class="bx bx-data" aria-hidden="true"></i>
                     <span>Data</span>
@@ -35,8 +39,78 @@
 
             <section class="settings-content card" aria-live="polite">
                 <h2 id="settings-section-title">{{ section_title }}</h2>
-                <div class="settings-empty-panel" aria-hidden="true"></div>
+                {% if active_section == "appearance" %}
+                    <div class="settings-preferences" id="settings-appearance" data-preferences-form>
+                        <p class="settings-description">Customize the visual style and readability of Vivacity.</p>
+                        <div class="settings-preference-grid">
+                            <label class="settings-preference-field">
+                                <span>Theme</span>
+                                <select id="preference-theme" data-preference="theme" data-endpoint="/api/preferences/theme">
+                                    <option value="system">System</option>
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                </select>
+                            </label>
+                            <label class="settings-preference-field">
+                                <span>Contrast</span>
+                                <select id="preference-contrast" data-preference="contrast" data-endpoint="/api/preferences/contrast">
+                                    <option value="normal">Normal</option>
+                                    <option value="high">High</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-preference-actions">
+                            <p id="preferences-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+                {% elif active_section == "preferences" %}
+                    <div class="settings-preferences" id="settings-preferences" data-preferences-form>
+                        <p class="settings-description">Choose the units and time format used for your activity.</p>
+                        <div class="settings-preference-grid">
+                            <label class="settings-preference-field">
+                                <span>Weight unit</span>
+                                <select id="preference-weight-unit" data-preference="weight_unit" data-endpoint="/api/preferences/weight-unit">
+                                    <option value="kg">Kilograms (kg)</option>
+                                    <option value="lb">Pounds (lb)</option>
+                                </select>
+                            </label>
+                            <label class="settings-preference-field">
+                                <span>Distance unit</span>
+                                <select id="preference-distance-unit" data-preference="distance_unit" data-endpoint="/api/preferences/distance-unit">
+                                    <option value="km">Kilometers (km)</option>
+                                    <option value="mi">Miles (mi)</option>
+                                </select>
+                            </label>
+                            <label class="settings-preference-field">
+                                <span>Energy unit</span>
+                                <select id="preference-energy-unit" data-preference="energy_unit" data-endpoint="/api/preferences/energy-unit">
+                                    <option value="kcal">Kilocalories (kcal)</option>
+                                    <option value="kj">Kilojoules (kJ)</option>
+                                </select>
+                            </label>
+                            <label class="settings-preference-field">
+                                <span>Time format</span>
+                                <select id="preference-time-format" data-preference="time_format" data-endpoint="/api/preferences/time-format">
+                                    <option value="12h">12-hour</option>
+                                    <option value="24h">24-hour</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="settings-preference-actions">
+                            <button class="settings-reset-button" id="reset-preferences" type="button">Reset to defaults</button>
+                            <p id="preferences-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="settings-empty-panel" aria-hidden="true"></div>
+                {% endif %}
             </section>
         </div>
     </section>
+{% endblock %}
+
+{% block page_scripts %}
+    {% if active_section in ("appearance", "preferences") %}
+        <script defer src="{{ url_for('static', filename='settings.js') }}"></script>
+    {% endif %}
 {% endblock %}
