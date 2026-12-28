@@ -1,4 +1,6 @@
+import csv
 import re
+from io import StringIO
 from datetime import date, datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -30,6 +32,95 @@ def add_user(app, models, username="testuser", role="member", firebase_uid="fire
 def login_test_user(client, firebase_uid="firebase-1"):
     with client.session_transaction() as flask_session:
         flask_session["user_id"] = firebase_uid
+
+
+def test_data_exports(client, app, models):
+    from models import Exercise, ExerciseLog, Food, FoodLog, Preferences, SessionLog
+
+    base = "/settings/data/export/"
+    files = ("workouts.csv", "nutrition.csv", "data.json")
+    for filename in files:
+        assert client.get(base + filename).status_code == 401
+    owner = add_user(app, models)
+    other = add_user(app, models, username="other", firebase_uid="other")
+    login_test_user(client)
+    page = client.get("/settings/data").data
+    for filename in files:
+        assert (base + filename).encode() in page
+        response = client.get(base + filename)
+        assert response.status_code == 200
+        assert "no-store" in response.headers["Cache-Control"]
+        assert "attachment" in response.headers["Content-Disposition"]
+        if filename.endswith(".csv"):
+            assert len(response.text.splitlines()) == 1
+
+    with app.app_context():
+        food = Food(name="Rice, brown", calories=100, protein=4)
+        exercise = Exercise(name="=test")
+        db.session.add_all([food, exercise])
+        for uid in (owner, other):
+            workout = SessionLog(user_id=uid)
+            db.session.add(workout)
+            db.session.flush()
+            db.session.add_all([
+                ExerciseLog(session_id=workout.id, exercise_id=exercise.id, reps=uid),
+                FoodLog(user_id=uid, food_id=food.id, quantity=1.5 if uid == owner else 3),
+                Preferences(user_id=uid, theme="dark" if uid == owner else "light"),
+            ])
+        db.session.add(SessionLog(user_id=owner))
+        db.session.commit()
+
+    workouts = list(csv.DictReader(StringIO(client.get(base + files[0]).text)))
+    assert len(workouts) == 2
+    assert workouts[0]["exercise"] == "'=test"
+    assert workouts[1]["exercise"] == ""
+    meals = list(csv.DictReader(StringIO(client.get(base + files[1]).text)))
+    assert len(meals) == 1
+    assert meals[0]["food"] == "Rice, brown"
+    assert float(meals[0]["calories_kcal"]) == 150
+    data = client.get(base + files[2]).get_json()
+    assert data["profile"]["username"] == "testuser"
+    assert "firebase_uid" not in data["profile"]
+    assert data["preferences"]["theme"] == "dark"
+    assert [row["reps"] for row in data["workouts"]] == [owner, None]
+    assert data["workouts"][0]["exercise"] == "=test"
+    assert [row["protein_g"] for row in data["nutrition"]] == [6]
+
+
+def test_delete_my_data(client, app, models):
+    from models import ExerciseLog, FoodLog, Preferences, SessionLog, User
+
+    owner = add_user(app, models)
+    other = add_user(app, models, username="other", firebase_uid="other")
+    with app.app_context():
+        for uid in (owner, other):
+            workout = SessionLog(user_id=uid)
+            db.session.add(workout)
+            db.session.flush()
+            db.session.add_all([
+                ExerciseLog(session_id=workout.id),
+                FoodLog(user_id=uid, quantity=1),
+                Preferences(user_id=uid, theme="dark"),
+            ])
+        db.session.commit()
+
+    path = "/settings/data/delete"
+    payload = {"confirmation": "DELETE"}
+    headers = csrf_headers(client)
+    assert client.post(path, headers=headers, data=payload).status_code == 302
+    login_test_user(client)
+    assert path.encode() in client.get("/settings/data").data
+    assert client.post(path, data=payload).status_code == 400
+    assert client.post(path, headers=headers).status_code == 400
+    with app.app_context():
+        assert SessionLog.query.count() == 2
+    result = client.post(path, headers=headers, data=payload, follow_redirects=True)
+    assert b"Workout and meal history deleted" in result.data
+    with app.app_context():
+        assert db.session.get(User, owner) is not None
+        for model in (SessionLog, FoodLog, Preferences):
+            assert model.query.one().user_id == other
+        assert ExerciseLog.query.one().session_id == SessionLog.query.one().id
 
 
 def test_landing_page(client):

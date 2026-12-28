@@ -21,14 +21,7 @@ def get_preferences():
         db.session.add(preferences)
         db.session.commit()
 
-    return {
-        "theme": preferences.theme,
-        "contrast": preferences.contrast,
-        "weight_unit": preferences.weight_unit,
-        "distance_unit": preferences.distance_unit,
-        "energy_unit": preferences.energy_unit,
-        "time_format": preferences.time_format
-    }, 200
+    return preferences.to_dict(), 200
 
 def edit_theme():
     user = get_current_user()

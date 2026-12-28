@@ -147,20 +147,21 @@ def delete_sessions():
     user = get_current_user()
     if user is None:
         return {"error": "Authentication error"}, 401
-    sessions = SessionLog.query.filter_by(user_id=user.id).all()
-    session_ids = [workout.id for workout in sessions]
-    if session_ids:
-        ExerciseLog.query.filter(ExerciseLog.session_id.in_(session_ids)).delete(
-            synchronize_session=False
-        )
-        SessionLog.query.filter(SessionLog.user_id == user.id).delete(
-            synchronize_session=False
-        )
+    deleted_sessions = clear_workouts(user.id)
     db.session.commit()
     return {
         "message": "All sessions deleted successfully",
-        "deleted_sessions": len(session_ids),
+        "deleted_sessions": deleted_sessions,
     }, 200
+
+
+def clear_workouts(user_id):
+    session_ids = db.select(SessionLog.id).where(SessionLog.user_id == user_id)
+    ExerciseLog.query.filter(
+        ExerciseLog.session_id.in_(session_ids)
+        | ((ExerciseLog.session_id.is_(None)) & (ExerciseLog.user_id == user_id))
+    ).delete(synchronize_session=False)
+    return SessionLog.query.filter_by(user_id=user_id).delete(synchronize_session=False)
 
 
 def make_exercise_log():

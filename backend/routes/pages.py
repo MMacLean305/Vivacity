@@ -1,6 +1,9 @@
-from flask import redirect, render_template, request, url_for
+from flask import flash, redirect, render_template, request, url_for
+from sqlalchemy.exc import SQLAlchemyError
 
-from models import Preferences
+from database import db
+from models import FoodLog, Preferences
+from .workouts import clear_workouts
 from services.users import get_current_user
 
 
@@ -65,6 +68,26 @@ def settings_section(section):
     )
 
 
+def delete_my_data():
+    user = get_current_user()
+    if user is None:
+        return redirect("/login")
+    if request.form.get("confirmation") != "DELETE":
+        return {"error": "Type DELETE to confirm"}, 400
+
+    try:
+        clear_workouts(user.id)
+        FoodLog.query.filter_by(user_id=user.id).delete()
+        Preferences.query.filter_by(user_id=user.id).delete()
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Could not delete your data. Please try again.", "data")
+    else:
+        flash("Workout and meal history deleted. Preferences reset to defaults.", "data")
+    return redirect(url_for("settings_section", section="data"), code=303)
+
+
 def create_page():
     if get_current_user() is None:
         return redirect("/login")
@@ -80,6 +103,7 @@ def register_routes(app):
     app.add_url_rule("/workout", endpoint="workout_page", view_func=workout_page)
     app.add_url_rule("/meal", endpoint="meal_page", view_func=meal_page)
     app.add_url_rule("/settings", endpoint="settings_page", view_func=settings_page)
+    app.add_url_rule("/settings/data/delete", view_func=delete_my_data, methods=["POST"])
     app.add_url_rule(
         "/settings/<any(profile,account,appearance,preferences,data):section>",
         endpoint="settings_section",
