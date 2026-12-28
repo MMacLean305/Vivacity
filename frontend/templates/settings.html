@@ -101,6 +101,33 @@
                             <p id="preferences-status" role="status" aria-live="polite"></p>
                         </div>
                     </div>
+                {% elif active_section == "data" %}
+                    {% for message in get_flashed_messages(category_filter=["data"]) %}
+                        <p role="status">{{ message }}</p>
+                    {% endfor %}
+                    <section class="data-exports">
+                        <h3>Export data</h3>
+                        <p class="settings-description">Download your history as a spreadsheet, or get both histories, your profile and saved preferences in one JSON file.</p>
+                        {% for filename, label, format in [
+                            ('workouts.csv', 'Workout history', 'CSV'),
+                            ('nutrition.csv', 'Nutrition history', 'CSV'),
+                            ('data.json', 'All personal data', 'JSON')
+                        ] %}
+                            <a href="{{ url_for('export_data', filename=filename) }}" download>
+                                <span>{{ label }}</span>
+                                <span><i class="bx bx-download" aria-hidden="true"></i> {{ format }}</span>
+                            </a>
+                        {% endfor %}
+                    </section>
+                    <h3>Delete all data</h3>
+                    <p class="settings-description">Permanently delete all your workouts, exercise logs and meals, and reset your appearance and preferences. Your account and sign-in details will stay intact. This cannot be undone.</p>
+                    <form class="data-delete" method="post" action="{{ url_for('delete_my_data') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="confirmation" value="">
+                        <span aria-hidden="true">Slide to delete</span>
+                        <button type="button" disabled aria-label="Delete all data" aria-describedby="delete-help">→</button>
+                    </form>
+                    <p id="delete-help" class="settings-description">Drag the arrow all the way right and release. With a keyboard, press Enter to review and confirm.</p>
                 {% else %}
                     <div class="settings-empty-panel" aria-hidden="true"></div>
                 {% endif %}
@@ -110,7 +137,9 @@
 {% endblock %}
 
 {% block page_scripts %}
-    {% if active_section in ("appearance", "preferences") %}
+    {% if active_section == "data" %}
+        <script defer src="{{ url_for('static', filename='delete-data.js') }}"></script>
+    {% elif active_section in ("appearance", "preferences") %}
         <script defer src="{{ url_for('static', filename='settings.js') }}"></script>
     {% endif %}
 {% endblock %}
