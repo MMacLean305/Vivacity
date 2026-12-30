@@ -1,11 +1,9 @@
 import os
-
 import firebase_admin
 import requests
 from firebase_admin import auth, credentials
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
-
 from config import (
     FIREBASE_API_KEY,
     PROJECT_ROOT,
@@ -16,7 +14,6 @@ from config import (
 from database import db
 from error_handlers import register_error_handlers
 from routes import register_routes
-
 
 cred = credentials.Certificate(str(resolve_firebase_credentials_path()))
 default_app = firebase_admin.initialize_app(cred)
