@@ -142,7 +142,7 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "theme": "system",
         "contrast": "normal",
         "weight_unit": "kg",
-        "distance_unit": "mi",
+        "distance_unit": "km",
         "energy_unit": "kcal",
         "time_format": "12h",
     }
@@ -197,7 +197,7 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "theme": "system",
         "contrast": "normal",
         "weight_unit": "kg",
-        "distance_unit": "mi",
+        "distance_unit": "km",
         "energy_unit": "kcal",
         "time_format": "12h",
     }

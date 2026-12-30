@@ -6,7 +6,7 @@ class Preferences(db.Model):
     theme = db.Column(db.String(10), default='system')
     contrast = db.Column(db.String(10), default='normal')
     weight_unit = db.Column(db.String(5), default='kg')
-    distance_unit = db.Column(db.String(5), default='mi')
+    distance_unit = db.Column(db.String(5), default='km')
     energy_unit = db.Column(db.String(5), default='kcal')
     time_format = db.Column(db.String(5), default='12h')
 
