@@ -1,6 +1,24 @@
 .data-exports {
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--border, #8885);
+    --section-gap: clamp(20px, 3vw, 28px);
+    margin-block: var(--section-gap);
+    padding-bottom: var(--section-gap);
+    border-bottom: 1px solid var(--border);
+}
+
+.data-exports .settings-description,
+.data-exports ~ .settings-description {
+    margin: 8px 0 16px;
+    line-height: 1.5;
+    max-width: 68ch;
+}
+
+.data-delete + #delete-help {
+    margin: 12px 0 0;
+    font-size: .875rem;
+}
+
+.data-exports a + a {
+    margin-top: 10px;
 }
 
 .data-exports a {
@@ -8,8 +26,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    margin-top: .6rem;
-    padding: .9rem 1rem;
+    padding: 14px clamp(12px, 2vw, 16px);
     border-radius: .75rem;
     background: var(--primary-soft);
     color: var(--primary);
@@ -23,6 +40,9 @@
 }
 
 .data-exports a span:last-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     white-space: nowrap;
 }
 
