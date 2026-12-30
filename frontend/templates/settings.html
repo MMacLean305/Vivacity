@@ -38,7 +38,9 @@
             </nav>
 
             <section class="settings-content card" aria-live="polite">
-                <h2 id="settings-section-title">{{ section_title }}</h2>
+                {% if active_section != "data" %}
+                    <h2 id="settings-section-title">{{ section_title }}</h2>
+                {% endif %}
                 {% if active_section == "appearance" %}
                     <div class="settings-preferences" id="settings-appearance" data-preferences-form>
                         <p class="settings-description">Customize the visual style and readability of Vivacity.</p>

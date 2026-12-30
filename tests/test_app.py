@@ -142,7 +142,7 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "theme": "system",
         "contrast": "normal",
         "weight_unit": "kg",
-        "distance_unit": "mi",
+        "distance_unit": "km",
         "energy_unit": "kcal",
         "time_format": "12h",
     }
@@ -197,7 +197,7 @@ def test_preferences_api_reads_updates_validates_and_resets(client, app, models)
         "theme": "system",
         "contrast": "normal",
         "weight_unit": "kg",
-        "distance_unit": "mi",
+        "distance_unit": "km",
         "energy_unit": "kcal",
         "time_format": "12h",
     }
@@ -252,7 +252,6 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         ("/settings/account", b'id="settings-section-title">Account</h2>'),
         ("/settings/appearance", b'id="settings-section-title">Appearance</h2>'),
         ("/settings/preferences", b'id="settings-section-title">Preferences</h2>'),
-        ("/settings/data", b'id="settings-section-title">Data</h2>'),
     ):
         response = client.get(path)
         assert response.status_code == 200
@@ -260,6 +259,9 @@ def test_new_dashboard_pages_require_login_and_render_for_signed_in_users(client
         assert b"Main navigation" in response.data
         assert b">Workout</a>" in response.data
         assert b">Meal</a>" in response.data
+    data_page = client.get("/settings/data").data
+    assert b'id="settings-section-title">Data</h2>' not in data_page
+    assert b"<h3>Export data</h3>" in data_page
 
     appearance = client.get("/settings/appearance")
     assert b'id="preference-theme"' in appearance.data
